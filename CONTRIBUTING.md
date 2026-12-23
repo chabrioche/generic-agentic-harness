@@ -92,28 +92,18 @@ python3 -m unittest discover -s tests/tools-for-documentation -v
 python3 -m unittest discover -s tests/tools-for-diagrams -v
 ```
 
-The tests do not need network access.
-If a program is missing on your computer, the tests that need it are skipped.
-
-### Checks on GitHub
-
-GitHub runs two checks on each pull request:
-
-- **Repository**: agents, skills, links, licenses and JSON files follow the rules of this page.
-- **Skills**: all the tests of the skills pass, and no test is skipped.
-
-You can run the first check on your computer.
-Run `git add` first, because the check reads only the files that Git knows:
-
-```sh
-python3 tests/repository/check_repository.py
-```
-
-If you change this check, run its tests too:
+Run the other tests after you change another file:
 
 ```sh
 python3 -m unittest discover -s tests/repository -v
 ```
+
+The tests do not need network access.
+If a program is missing on your computer, the tests that need it are skipped.
+
+### Tests on GitHub
+
+GitHub runs all these tests on each pull request. No test of a skill can be skipped there.
 
 ### Optional: SkillEvaluator
 
