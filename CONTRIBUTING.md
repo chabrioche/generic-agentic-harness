@@ -74,7 +74,8 @@ Instructions of the skill.
 ### License and author
 
 - Add a `LICENSE.txt` file to the skill.
-- Add the author of the skill to the README.
+- Add the author of the skill to `THIRD_PARTY_NOTICES.md`: a `## <skill-name>` title, then a line that
+  starts with `Author:`.
 - Copy content from other people only if its license allows it.
   Then add a credit in two files: `THIRD_PARTY_LICENSES.md` in the skill, and
   `THIRD_PARTY_NOTICES.md` at the root.
