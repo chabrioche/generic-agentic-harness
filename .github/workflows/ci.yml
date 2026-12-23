@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  repository:
+    name: Repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.13"
+      - name: Check the repository
+        run: python3 tests/repository/check_repository.py
+      - name: Test the check
+        run: python3 -m unittest discover -s tests/repository -v
+
+  skills:
+    name: Skills
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - name: Install the programs
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libreoffice-writer libreoffice-calc libreoffice-impress pandoc poppler-utils \
+            fonts-crosextra-caladea fonts-crosextra-carlito fonts-dejavu fonts-liberation
+      - name: Install the packages
+        run: |
+          python3 -m pip install \
+            cryptography==50.0.1 defusedxml==0.7.1 lxml==6.1.3 openpyxl==3.1.5 pandas==3.0.5 \
+            pdfplumber==0.11.10 pillow==13.0.0.post1 pypdf==6.17.0 pypdfium2==5.15.2 \
+            python-docx==1.2.0 python-pptx==1.0.2 reportlab==5.0.1
+          npm install --prefix "$RUNNER_TEMP/node" --no-audit --no-fund docx@9.7.1 pptxgenjs@4.0.1
+          echo "NODE_PATH=$RUNNER_TEMP/node/node_modules" >> "$GITHUB_ENV"
+      - name: Test tools-for-documentation
+        run: python3 -m unittest discover -s tests/tools-for-documentation -v 2>&1 | tee "$RUNNER_TEMP/documentation.log"
+        shell: bash
+      - name: Test tools-for-diagrams
+        if: ${{ !cancelled() }}
+        run: python3 -m unittest discover -s tests/tools-for-diagrams -v 2>&1 | tee "$RUNNER_TEMP/diagrams.log"
+        shell: bash
+      - name: Refuse skipped tests
+        # A test is skipped when its program is missing: here, every program must be installed.
+        if: ${{ !cancelled() }}
+        run: |
+          if grep -hE "\.\.\. skipped|skipped=" "$RUNNER_TEMP"/*.log; then
+            echo "::error::Some tests were skipped: install what they need in this workflow."
+            exit 1
+          fi
