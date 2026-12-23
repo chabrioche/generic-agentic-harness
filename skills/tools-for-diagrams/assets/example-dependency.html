@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TypeScript monorepo dependency graph · Dependency</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f5f5f5;
+      --color-ink:     #2d3142;
+      --color-muted:   #4f5d75;
+      --color-accent:  #b5401d;
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+
+    .frame { max-width: 1200px; width: 100%; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+
+    .diagram-container { width: 100%; overflow-x: auto; }
+    svg { width: 100%; min-width: 1000px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Dependency</p>
+    <h1>TypeScript monorepo dependency graph</h1>
+
+    <div class="diagram-container">
+    <svg viewBox="0 0 1000 548" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="dependency-title dependency-desc">
+      <title id="dependency-title">TypeScript monorepo dependency graph</title>
+      <desc id="dependency-desc">Ranked dependency graph of a TypeScript monorepo showing shared-types as the highest fan-in package with four dependents, and one back-edge cycle from utils into shared-types.</desc>
+      <defs>
+        <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/>
+        </marker>
+        <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#b5401d"/>
+        </marker>
+        <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/>
+        </marker>
+      </defs>
+
+      <rect width="100%" height="100%" fill="#f5f5f5"/>
+
+      <!-- Rank labels (left margin) -->
+      <text x="40" y="68" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" letter-spacing="0.18em">RANK 0</text>
+      <text x="40" y="188" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" letter-spacing="0.18em">RANK 1</text>
+      <text x="40" y="308" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" letter-spacing="0.18em">RANK 2</text>
+      <text x="40" y="428" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" letter-spacing="0.18em">RANK 3</text>
+
+      <!-- Connectors drawn before boxes -->
+      <!-- web -> api (straight, same column) -->
+      <line x1="400" y1="96" x2="400" y2="160" stroke="#4f5d75" stroke-width="1" marker-end="url(#arrow)"/>
+      <!-- web -> ui-kit (elbow, bridged over the web->api crossing at x=400) -->
+      <path d="M 360,96 V 112 Q 360,120 368,120 H 392 a 8,8 0 0,1 16,0 H 552 Q 560,120 560,128 V 160" fill="none" stroke="#4f5d75" stroke-width="1" marker-end="url(#arrow)"/>
+      <!-- admin -> ui-kit (straight, same column) -->
+      <line x1="600" y1="96" x2="600" y2="160" stroke="#4f5d75" stroke-width="1" marker-end="url(#arrow)"/>
+      <!-- admin -> api (elbow, bridged over the web->ui-kit crossing) -->
+      <path d="M 640,96 V 128 Q 640,136 632,136 H 568 a 8,8 0 0,0 -16,0 H 448 Q 440,136 440,144 V 160" fill="none" stroke="#4f5d75" stroke-width="1" marker-end="url(#arrow)"/>
+      <!-- api -> shared-types (straight, same column) -->
+      <line x1="400" y1="216" x2="400" y2="280" stroke="#4f5d75" stroke-width="1" marker-end="url(#arrow)"/>
+      <!-- api -> db (elbow, routed at y=304 - 16px below the ui-kit->shared-types elbow at y=288 so the two never run colinear) -->
+      <path d="M 440,216 V 256 Q 440,264 448,264 H 592 Q 600,264 600,272 V 280" fill="none" stroke="#4f5d75" stroke-width="1" marker-end="url(#arrow)"/>
+      <!-- ui-kit -> shared-types (elbow, bridges the api->shared-types crossing at x=400 and the api->db vertical at x=440) -->
+      <path d="M 572,216 V 240 Q 572,248 564,248 H 448 a 8,8 0 0,0 -16,0 H 408 a 8,8 0 0,0 -16,0 H 368 Q 360,248 360,256 V 280" fill="none" stroke="#4f5d75" stroke-width="1" marker-end="url(#arrow)"/>
+      <!-- ui-kit -> tokens (elbow, routed around the outside via the left margin, at y=272 - 16px clear of the ui-kit->shared-types elbow at y=288 so the two never run parallel closer than 12px; bridges the ui-kit->shared-types vertical at x=572, the api->shared-types crossing at x=400, and the api->db vertical at x=440) -->
+      <path d="M 628,216 V 224 Q 628,232 620,232 H 580 a 8,8 0 0,0 -16,0 H 448 a 8,8 0 0,0 -16,0 H 408 a 8,8 0 0,0 -16,0 H 188 Q 180,232 180,240 V 420 Q 180,428 188,428 H 220" fill="none" stroke="#4f5d75" stroke-width="1" marker-end="url(#arrow)"/>
+      <!-- db -> shared-types (straight, same row) -->
+      <line x1="520" y1="308" x2="480" y2="308" stroke="#4f5d75" stroke-width="1" marker-end="url(#arrow)"/>
+      <!-- shared-types -> utils (elbow) -->
+      <path d="M 372,336 V 360 Q 372,368 380,368 H 492 Q 500,368 500,376 V 400" fill="none" stroke="#4f5d75" stroke-width="1" marker-end="url(#arrow)"/>
+      <!-- shared-types -> zod (elbow) -->
+      <path d="M 428,336 V 348 Q 428,356 436,356 H 692 Q 700,356 700,364 V 400" fill="none" stroke="#4f5d75" stroke-width="1" marker-end="url(#arrow)"/>
+
+      <!-- Cycle back-edge: utils -> shared-types, routed below the tokens/utils row and above the legend hairline -->
+      <!-- Hop on the accent (dashed, less-important) stroke where it crosses the ui-kit->tokens connector at (196,468) -->
+      <path d="M 440,456 V 460 Q 440,468 432,468 H 204 Q 196,468 196,460 V 436 a 8,8 0 0,0 0,-16 V 316 Q 196,308 204,308 H 320" fill="none" stroke="#b5401d" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow-accent)"/>
+      <rect x="204" y="360" width="48" height="14" rx="2" fill="#f5f5f5"/>
+      <text x="228" y="371" fill="#b5401d" font-size="11" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">CYCLE</text>
+
+      <!-- web -->
+      <rect x="320" y="40" width="160" height="56" rx="6" fill="#f5f5f5"/>
+      <rect x="320" y="40" width="160" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <rect x="328" y="46" width="28" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+      <text x="342" y="55" fill="#2d3142" font-size="10" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">APP</text>
+      <rect x="444" y="46" width="28" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+      <text x="458" y="55" fill="#2d3142" font-size="10" font-family="'Geist Mono', monospace" text-anchor="middle">0 IN</text>
+      <text x="400" y="74" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">web</text>
+      <text x="400" y="90" fill="#4f5d75" font-size="11" font-family="'Geist Mono', monospace" text-anchor="middle">apps/web</text>
+
+      <!-- admin -->
+      <rect x="520" y="40" width="160" height="56" rx="6" fill="#f5f5f5"/>
+      <rect x="520" y="40" width="160" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <rect x="528" y="46" width="28" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+      <text x="542" y="55" fill="#2d3142" font-size="10" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">APP</text>
+      <rect x="644" y="46" width="28" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+      <text x="658" y="55" fill="#2d3142" font-size="10" font-family="'Geist Mono', monospace" text-anchor="middle">0 IN</text>
+      <text x="600" y="74" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">admin</text>
+      <text x="600" y="90" fill="#4f5d75" font-size="11" font-family="'Geist Mono', monospace" text-anchor="middle">apps/admin</text>
+
+      <!-- api -->
+      <rect x="320" y="160" width="160" height="56" rx="6" fill="#f5f5f5"/>
+      <rect x="320" y="160" width="160" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <rect x="328" y="166" width="28" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+      <text x="342" y="175" fill="#2d3142" font-size="10" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">SVC</text>
+      <rect x="444" y="166" width="28" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+      <text x="458" y="175" fill="#2d3142" font-size="10" font-family="'Geist Mono', monospace" text-anchor="middle">2 IN</text>
+      <text x="400" y="194" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">api</text>
+      <text x="400" y="210" fill="#4f5d75" font-size="11" font-family="'Geist Mono', monospace" text-anchor="middle">services/api</text>
+
+      <!-- ui-kit -->
+      <rect x="520" y="160" width="160" height="56" rx="6" fill="#f5f5f5"/>
+      <rect x="520" y="160" width="160" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <rect x="528" y="166" width="28" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+      <text x="542" y="175" fill="#2d3142" font-size="10" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">PKG</text>
+      <rect x="644" y="166" width="28" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+      <text x="658" y="175" fill="#2d3142" font-size="10" font-family="'Geist Mono', monospace" text-anchor="middle">2 IN</text>
+      <text x="600" y="194" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">ui-kit</text>
+      <text x="600" y="210" fill="#4f5d75" font-size="11" font-family="'Geist Mono', monospace" text-anchor="middle">packages/ui-kit</text>
+
+      <!-- shared-types (highest fan-in) -->
+      <rect x="320" y="280" width="160" height="56" rx="6" fill="#f5f5f5"/>
+      <rect x="320" y="280" width="160" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <rect x="328" y="286" width="28" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+      <text x="342" y="295" fill="#2d3142" font-size="10" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">PKG</text>
+      <rect x="444" y="286" width="28" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+      <text x="458" y="295" fill="#2d3142" font-size="10" font-family="'Geist Mono', monospace" text-anchor="middle">4 IN</text>
+      <text x="400" y="314" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">shared-types</text>
+      <text x="400" y="330" fill="#4f5d75" font-size="11" font-family="'Geist Mono', monospace" text-anchor="middle">packages/shared-types</text>
+
+      <!-- db -->
+      <rect x="520" y="280" width="160" height="56" rx="6" fill="#f5f5f5"/>
+      <rect x="520" y="280" width="160" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <rect x="528" y="286" width="28" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+      <text x="542" y="295" fill="#2d3142" font-size="10" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">SVC</text>
+      <rect x="644" y="286" width="28" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+      <text x="658" y="295" fill="#2d3142" font-size="10" font-family="'Geist Mono', monospace" text-anchor="middle">1 IN</text>
+      <text x="600" y="314" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">db</text>
+      <text x="600" y="330" fill="#4f5d75" font-size="11" font-family="'Geist Mono', monospace" text-anchor="middle">services/db</text>
+
+      <!-- tokens (leaf) -->
+      <rect x="220" y="400" width="160" height="56" rx="6" fill="#f5f5f5"/>
+      <rect x="220" y="400" width="160" height="56" rx="6" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="0.8"/>
+      <rect x="228" y="406" width="28" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+      <text x="242" y="415" fill="#2d3142" font-size="10" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">PKG</text>
+      <rect x="344" y="406" width="28" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+      <text x="358" y="415" fill="#2d3142" font-size="10" font-family="'Geist Mono', monospace" text-anchor="middle">1 IN</text>
+      <text x="300" y="434" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">tokens</text>
+      <text x="300" y="450" fill="#4f5d75" font-size="11" font-family="'Geist Mono', monospace" text-anchor="middle">packages/tokens</text>
+
+      <!-- utils (holds the outgoing cycle edge) -->
+      <rect x="420" y="400" width="160" height="56" rx="6" fill="#f5f5f5"/>
+      <rect x="420" y="400" width="160" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <rect x="428" y="406" width="28" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+      <text x="442" y="415" fill="#2d3142" font-size="10" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">PKG</text>
+      <rect x="544" y="406" width="28" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+      <text x="558" y="415" fill="#2d3142" font-size="10" font-family="'Geist Mono', monospace" text-anchor="middle">1 IN</text>
+      <text x="500" y="434" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">utils</text>
+      <text x="500" y="450" fill="#4f5d75" font-size="11" font-family="'Geist Mono', monospace" text-anchor="middle">packages/utils</text>
+
+      <!-- zod (external) -->
+      <rect x="620" y="400" width="160" height="56" rx="6" fill="#f5f5f5"/>
+      <rect x="620" y="400" width="160" height="56" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+      <rect x="628" y="406" width="28" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+      <text x="642" y="415" fill="#2d3142" font-size="10" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">EXT</text>
+      <rect x="744" y="406" width="28" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+      <text x="758" y="415" fill="#2d3142" font-size="10" font-family="'Geist Mono', monospace" text-anchor="middle">1 IN</text>
+      <text x="700" y="434" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">zod</text>
+      <text x="700" y="450" fill="#4f5d75" font-size="11" font-family="'Geist Mono', monospace" text-anchor="middle">v3.23 · npm</text>
+
+      <!-- Legend strip -->
+      <line x1="40" y1="484" x2="960" y2="484" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+      <text x="40" y="500" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" letter-spacing="0.18em">LEGEND</text>
+
+      <rect x="40" y="516" width="16" height="12" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <text x="64" y="525" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif">Internal package</text>
+
+      <rect x="192" y="516" width="16" height="12" rx="2" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+      <text x="216" y="525" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif">External / third-party</text>
+
+      <rect x="380" y="516" width="16" height="12" rx="2" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="0.8"/>
+      <text x="404" y="525" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif">Leaf (no outgoing)</text>
+
+      <line x1="552" y1="522" x2="580" y2="522" stroke="#b5401d" stroke-width="1.2" stroke-dasharray="5,4"/>
+      <text x="588" y="525" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif">Cycle (back-edge)</text>
+
+      <text x="700" y="525" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif" font-style="italic">Badges show fan-in — a tree can't express convergence.</text>
+    </svg>
+    </div>
+  </div>
+</body>
+</html>

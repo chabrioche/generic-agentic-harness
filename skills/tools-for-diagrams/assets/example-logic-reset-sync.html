@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reset synchronizer: asynchronous assert, synchronous deassert</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f5f5f5;   /* white-smoke */
+      --color-ink:     #2d3142;   /* jet-black */
+      --color-muted:   #4f5d75;   /* blue-slate */
+      --color-accent:  #b5401d;   /* burnt-tangerine */
+      --font-sans:     'Geist', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      --font-serif:    'Instrument Serif', Georgia, 'Times New Roman', serif;
+      --font-mono:     'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+
+    .frame { max-width: 1200px; width: 100%; }
+    /* The SVG holds its readable width (min-width == the viewBox width, so the
+       type ramp is never silently scaled down). This wrapper lets a narrow
+       screen scroll the diagram instead of the whole page. */
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+
+    svg { width: 100%; min-width: 960px; display: block; }
+    /* Paper has no scrollbar, so the local scroller would clip instead of
+       scroll. Let the diagram scale down to the sheet: smaller but whole
+       beats sharp but cut off. Must come after the svg rule above - a media
+       query adds no specificity, so a later plain rule would win. */
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Logic schematic</p>
+    <h1>Reset synchronizer: asynchronous assert, synchronous deassert</h1>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 960 348" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="logic-reset-sync-title logic-reset-sync-desc">
+        <title id="logic-reset-sync-title">Reset synchronizer: asynchronous assert, synchronous deassert</title>
+        <desc id="logic-reset-sync-desc">Gate-level schematic of a reset synchronizer: two DFFs meta_q and sync_q in series, the first with D tied to 1'b1, both clocked by clk and cleared by the active-low asynchronous reset rst_n; rst_sync_n, the Q of sync_q, goes low as soon as rst_n falls and goes high only on the second clk edge after rst_n rises.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#b5401d"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+
+        </defs>
+
+        <rect width="100%" height="100%" fill="#f5f5f5"/>
+
+        <!-- 1. Wires: 1'b1 shifts through meta_q and sync_q -->
+        <path class="wire" d="M 132,72 H 156" fill="none" stroke="#4f5d75" stroke-width="1.2"/>
+        <path class="wire" d="M 220,72 H 276" fill="none" stroke="#4f5d75" stroke-width="1.2"/>
+        <path class="wire" d="M 340,72 H 400" fill="none" stroke="#b5401d" stroke-width="1.2" marker-end="url(#arrow-accent)"/>
+        <text x="408" y="75" fill="#2d3142" font-size="11" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">rst_sync_n</text>
+        <text x="228" y="68" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">meta_q</text>
+
+        <!-- 2. Clock and reset band; the reset riser of meta_q hops over the clock trunk -->
+        <text x="68" y="163" fill="#2d3142" font-size="11" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="end">clk</text>
+        <path class="wire" d="M 76,160 H 124" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path class="wire" d="M 124,160 H 252 Q 260,160 260,152 V 112 Q 260,104 268,104 H 276" fill="none" stroke="#4f5d75" stroke-width="1.2"/>
+        <path class="wire" d="M 140,160 V 112 Q 140,104 148,104 H 156" fill="none" stroke="#4f5d75" stroke-width="1.2"/>
+        <text x="68" y="187" fill="#2d3142" font-size="11" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="end">rst_n</text>
+        <path class="wire" d="M 76,184 H 124" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path class="wire" d="M 124,184 H 300 Q 308,184 308,176 V 128" fill="none" stroke="#4f5d75" stroke-width="1.2"/>
+        <path class="wire" d="M 188,184 V 168 A 8 8 0 0 0 188 152 V 128" fill="none" stroke="#4f5d75" stroke-width="1.2"/>
+
+        <!-- 3. Constant tie-off and symbols -->
+        <rect x="100" y="64" width="32" height="16" rx="2" fill="rgba(79,93,117,0.10)" stroke="#5a6580" stroke-width="0.8"/>
+        <text x="116" y="75" fill="#2d3142" font-size="11" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">1'b1</text>
+        <g class="sym" transform="translate(156,56)">
+          <line x1="0" y1="16" x2="8" y2="16" stroke="#2d3142" stroke-width="1"/>
+          <line x1="0" y1="48" x2="8" y2="48" stroke="#2d3142" stroke-width="1"/>
+          <line x1="56" y1="16" x2="64" y2="16" stroke="#2d3142" stroke-width="1"/>
+          <text x="8" y="-6" fill="#4f5d75" font-size="11" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">meta_q</text>
+          <rect class="body" x="8" y="0" width="48" height="64" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+          <polyline points="8,42 16,48 8,54" fill="none" stroke="#2d3142" stroke-width="1"/>
+          <circle cx="32" cy="68" r="4" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+          <text x="12" y="19" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">D</text>
+          <text x="52" y="19" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="end">Q</text>
+          <text x="32" y="60" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">R</text>
+        </g>
+        <g class="sym" transform="translate(276,56)">
+          <line x1="0" y1="16" x2="8" y2="16" stroke="#2d3142" stroke-width="1"/>
+          <line x1="0" y1="48" x2="8" y2="48" stroke="#2d3142" stroke-width="1"/>
+          <line x1="56" y1="16" x2="64" y2="16" stroke="#2d3142" stroke-width="1"/>
+          <text x="8" y="-6" fill="#4f5d75" font-size="11" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">sync_q</text>
+          <rect class="body" x="8" y="0" width="48" height="64" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+          <polyline points="8,42 16,48 8,54" fill="none" stroke="#2d3142" stroke-width="1"/>
+          <circle cx="32" cy="68" r="4" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+          <text x="12" y="19" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">D</text>
+          <text x="52" y="19" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="end">Q</text>
+          <text x="32" y="60" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">R</text>
+        </g>
+
+        <!-- 4. Junction dots -->
+        <circle cx="140" cy="160" r="3" fill="#4f5d75"/>
+        <circle cx="188" cy="184" r="3" fill="#4f5d75"/>
+
+        <!-- 5. Notes line -->
+        <text x="40" y="240" fill="#4f5d75" font-size="11" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">Async assert: rst_n low clears meta_q and sync_q at once, no clock needed. Sync deassert: rst_sync_n rises on the 2nd clk edge</text>
+        <text x="40" y="256" fill="#4f5d75" font-size="11" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">after rst_n rises.</text>
+
+        <!-- 6. Legend strip -->
+        <line x1="40" y1="288" x2="920" y2="288" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+        <text x="40" y="320" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" letter-spacing="0.14em">LEGEND</text>
+        <line x1="112" y1="317" x2="140" y2="317" stroke="#4f5d75" stroke-width="1.2"/>
+        <text x="148" y="320" fill="#4f5d75" font-size="10" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">Net</text>
+        <line x1="184" y1="317" x2="212" y2="317" stroke="#4f5d75" stroke-width="1.2"/>
+        <line x1="198" y1="317" x2="198" y2="325" stroke="#4f5d75" stroke-width="1.2"/>
+        <circle cx="198" cy="317" r="3" fill="#4f5d75"/>
+        <text x="220" y="320" fill="#4f5d75" font-size="10" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">Junction</text>
+        <line x1="280" y1="317" x2="308" y2="317" stroke="#4f5d75" stroke-width="1.2"/>
+        <path d="M 294,325 V 323 A 6 6 0 0 0 294 311 V 309" fill="none" stroke="#4f5d75" stroke-width="1.2"/>
+        <text x="316" y="320" fill="#4f5d75" font-size="10" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">Crossing (hop)</text>
+        <line x1="404" y1="317" x2="432" y2="317" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <text x="440" y="320" fill="#4f5d75" font-size="10" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">Module port</text>
+        <line x1="512" y1="317" x2="520" y2="317" stroke="#2d3142" stroke-width="1"/>
+        <circle cx="524" cy="317" r="4" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="536" y="320" fill="#4f5d75" font-size="10" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">Active-low reset</text>
+        <rect x="632" y="311" width="24" height="12" rx="2" fill="rgba(79,93,117,0.10)" stroke="#5a6580" stroke-width="0.8"/>
+        <text x="644" y="320" fill="#2d3142" font-size="10" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">1'b1</text>
+        <text x="664" y="320" fill="#4f5d75" font-size="10" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">Constant</text>
+        <line x1="724" y1="317" x2="752" y2="317" stroke="#b5401d" stroke-width="1.2" marker-end="url(#arrow-accent)"/>
+        <text x="760" y="320" fill="#4f5d75" font-size="10" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">Synchronized reset</text>
+
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

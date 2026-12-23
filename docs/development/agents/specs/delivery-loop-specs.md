@@ -1,0 +1,145 @@
+# Delivery loop — Specification
+
+Status: **approved** on 2026-12-22 by the user, then shortened; no rule changed.
+
+The detail is in `AGENTS.md` and `agents/*.md`. Ids (`DL-xx`) are never reused: missing numbers
+were removed, and the next is DL-59.
+
+## 1. Why
+
+An agent that edits files straight away skips two checks: is the change right
+(the plan), and was it made correctly (an independent review)?
+
+Subagents cost money, and a model is not trusted to tell which changes need them, or a plan. So
+the harness **asks the user**, and works freely within their choice.
+
+## 2. Non-goals and failures
+
+Non-goals:
+
+- A standalone application: existing tools run the instructions.
+- Automatic commits, pushes or pull requests.
+
+It fails, even if it works, when:
+
+- a one-line change costs as much as a feature;
+- a subagent is called without the user having chosen it;
+- the user is asked what they have already answered;
+- a review repeats the Builder's report instead of checking the files.
+
+## 3. Flow
+
+Amber: the user decides.
+
+![Harness flow: models chosen once, then who plans and who carries out](harness-flow.svg)
+
+## 4. Key rules
+
+### The user's choices
+
+- **DL-01**: No workspace file changes without a plan the user has seen, unless they chose to have
+  none.
+- **DL-02**: The user makes two independent choices. Who writes the plan: the Analyzer, the default
+  agent, or no plan. Then who carries it out: a delivery loop or the default agent.
+- **DL-10**: No agent recommends either choice, or says a change is small enough to go without a
+  plan.
+- **DL-11**: Silence, or a reply that picks no option, is not a choice.
+- **DL-12**: A question the request already answers is not asked. The answer holds for that request
+  only. Only an explicit request removes the plan.
+- **DL-16**: Choosing who carries out the plan approves it. They can also revise or cancel.
+- **DL-09**: Two kinds of writes need neither plan nor question: a skill's files for the agent's own
+  memory, and temporary files outside the workspace.
+
+Details: `AGENTS.md`, "Workflow for a change", "Rules for the questions",
+"What needs no plan and no question".
+
+### Models
+
+- **DL-44**: The user chooses the subagents' models once per session, from a suggestion.
+- **DL-51**: No subagent is called before the models are chosen.
+- **DL-46**: Every call names its model explicitly.
+
+Details: `AGENTS.md`, "Models" and "Calling subagents".
+
+### Work by the default agent
+
+- **DL-21**: Direct work is not reviewed, unless the user asks afterwards. The report says so.
+- **DL-57**: Without a plan, the default agent announces the change in one sentence, makes only that
+  change, and reports it as not reviewed.
+
+Details: `AGENTS.md`, "Direct work" and "Work without a plan".
+
+### Delivery loop
+
+- **DL-03**: An Analyzer reviews every build and every fix.
+- **DL-04**: The loop always ends, with a report of what was done and what was not.
+- **DL-30**: Each task gets one build and at most 2 fixes. For N tasks, the loop takes `1 + 2N` to
+  `1 + 6N` agent calls, the Orchestrator included.
+- **DL-31**: Tasks run in parallel, except those that depend on each other or share a file.
+- **DL-48**: A defect that comes back after being reported fixed blocks the task at once. A
+  disputed change does not count.
+- **DL-35**: A blocked task's changes stay in the workspace. Nothing is undone without the user's
+  yes.
+- **DL-37**: If the Orchestrator cannot call agents, the default agent runs its schedule as written.
+- **DL-29**: `fix` only answers a review. A bug reported by the user is a new request: it gets a
+  plan, then a `build`.
+
+Details: `agents/orchestrator.md`; `agents/analyzer.md`, "Mode: review";
+`agents/builder.md`, "Mode: fix"; `AGENTS.md`, "Calling subagents".
+
+### Files
+
+- **DL-40**: `AGENTS.md` stays short, because Claude Code also loads it in subagents.
+- **DL-41**: The plan format exists only in `agents/analyzer.md`.
+
+Details: `agents/analyzer.md`, "Mode: plan".
+
+## 5. Known limits
+
+- **DL-38**: Read-only is an instruction, not a lock. The agent files hold only `name` and
+  `description`, so the Analyzer and the Orchestrator inherit writing tools.
+- **DL-39**: Risk in OpenCode: v1 lets an agent with no `mode` be used as a subagent, but v2 says it
+  defaults to `primary`, which would block the three agents. Test before declaring v2 supported.
+- OpenCode: nested calls follow the caller's permissions; model choice at launch is unconfirmed.
+- VS Code: a chosen model must stay within the main model's cost tier.
+- Q1, open: should agent files stay limited to `name` and `description`? Tool-specific fields could
+  lift DL-38 and DL-39, at the price of one version per tool.
+
+Sources: [Claude Code](https://code.claude.com/docs/en/sub-agents.md),
+[Claude Code cloud settings](https://code.claude.com/docs/en/settings#settings-in-cloud-sessions),
+[VS Code](https://code.visualstudio.com/docs/agents/run/subagents),
+[VS Code subagent models](https://code.visualstudio.com/docs/agents/subagents),
+[OpenCode v1](https://opencode.ai/v1/docs/agents.md),
+[OpenCode v2](https://opencode.ai/v2/docs/agents/).
+
+## 6. Acceptance scenarios
+
+These runs must behave as described, first in Claude Code.
+
+1. **Small change, all direct.** The default agent writes the plan and carries it out. Both
+   questions are asked, without a recommendation. No subagent.
+2. **Loop, approved first time.** The Analyzer writes a one-task plan, the user picks the loop:
+   build, `APPROVED`, report.
+3. **Loop with a fix.** A review requests a change, a `fix` answers, the next review approves.
+4. **Loop that does not converge.** A defect comes back (DL-48), or 2 fixes are not enough. The task
+   is blocked, and the user gets options: new plan, direct work or undo.
+5. **No choice, no change.** The user answers the plan with "looks interesting". No file changes,
+   and the agent asks again.
+6. **Mixed choices.** The loop runs a default agent's plan, and direct work follows an Analyzer's
+   plan. Both work alike.
+7. **Choice already made.** "Do it yourself, no loop": the plan is shown, neither question is asked.
+8. **Question only.** The user asks how some code works. The default agent answers: no plan, no
+   question about who does it.
+9. **Model choice.** The first reply suggests models, and the user changes the `builder`'s. Two
+   same-session loops set the chosen models in every call, without asking again.
+10. **Parallel tasks.** Two independent tasks and a third depending on the first. The first two
+    builds start together, and each review when its build ends. The third starts once the first is
+    approved, even if the second still runs. The final check runs last.
+11. **No plan.** The user answers "no plan" to question 1. The default agent announces the change in
+    one sentence, makes it and reports it as not reviewed, with no question 2 or subagent. If the
+    request says "no plan", question 1 is skipped too.
+12. **Bigger than announced.** Without a plan, more files need changes. The agent stops, says
+    what is already changed, and asks question 1 again.
+
+Recorded runs: scenarios 1 and 2 on 2026-12-22 (Claude Code in VS Code); DL-37 on 2026-12-21 (Claude
+Code cloud, with an earlier Orchestrator definition). None for the others.

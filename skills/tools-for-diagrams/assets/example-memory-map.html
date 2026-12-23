@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sensor-hub SoC · system memory map</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f5f5f5;   /* white-smoke */
+      --color-ink:     #2d3142;   /* jet-black */
+      --color-muted:   #4f5d75;   /* blue-slate */
+      --color-accent:  #b5401d;   /* burnt-tangerine */
+      --font-sans:     'Geist', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      --font-serif:    'Instrument Serif', Georgia, 'Times New Roman', serif;
+      --font-mono:     'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+
+    .frame { max-width: 1280px; width: 100%; }
+    /* The SVG holds its readable width (min-width == the viewBox width, so the
+       type ramp is never silently scaled down). This wrapper lets a narrow
+       screen scroll the diagram instead of the whole page. */
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+
+    svg { width: 100%; min-width: 1280px; display: block; }
+    /* Paper has no scrollbar, so the local scroller would clip instead of
+       scroll. Let the diagram scale down to the sheet: smaller but whole
+       beats sharp but cut off. Must come after the svg rule above - a media
+       query adds no specificity, so a later plain rule would win. */
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Memory map</p>
+    <h1>Sensor-hub SoC · system memory map</h1>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 1280 680" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="memory-map-title memory-map-desc">
+        <title id="memory-map-title">Sensor-hub SoC · system memory map</title>
+        <desc id="memory-map-desc">The 32-bit address space of a sensor-hub SoC, from boot ROM and SRAM through the APB peripheral window and DMA registers to external flash and DDR, with the APB window expanded into its UART0, SPI0, I2C0, GPIO and TIMER0 slots.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#b5401d"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+
+          <!-- Reserved ranges: diagonal hatch over a faint ink wash. -->
+          <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width="6" height="6" fill="rgba(45,49,66,0.03)"/>
+            <line x1="0" y1="0" x2="0" y2="6" stroke="rgba(45,49,66,0.22)" stroke-width="1"/>
+          </pattern>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#f5f5f5"/>
+
+        <!-- Zoom zone: faint dashed frame around the expanded APB window -->
+        <rect x="816" y="156" width="320" height="336" rx="8" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.22)" stroke-width="1" stroke-dasharray="4,3"/>
+        <text x="816" y="144" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" letter-spacing="0.18em">APB WINDOW · 0x4000_0000 · DETAIL</text>
+        <!-- Zoom connector: from the focal band to the detail zone -->
+        <line x1="536" y1="344" x2="816" y2="344" stroke="#4f5d75" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+        <rect x="680" y="322" width="72" height="14" fill="#f5f5f5"/>
+        <text x="716" y="333" fill="#4f5d75" font-size="11" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle" letter-spacing="0.06em">EXPANDED</text>
+        <!-- Column headers -->
+        <g font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" letter-spacing="0.18em" fill="#4f5d75">
+          <text x="204" y="52" text-anchor="end">ADDRESS</text>
+          <text x="232" y="52">REGION</text>
+          <text x="548" y="52">SIZE</text>
+        </g>
+        <!-- Main address column, high addresses at the top -->
+        <rect x="216" y="188" width="320" height="48" fill="url(#hatch)" stroke="#4f5d75" stroke-width="1"/>
+        <rect x="216" y="364" width="320" height="48" fill="url(#hatch)" stroke="#4f5d75" stroke-width="1"/>
+        <rect x="216" y="476" width="320" height="48" fill="url(#hatch)" stroke="#4f5d75" stroke-width="1"/>
+        <rect x="216" y="68" width="320" height="64" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <rect x="216" y="132" width="320" height="56" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <rect x="216" y="236" width="320" height="56" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <rect x="216" y="412" width="320" height="64" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <rect x="216" y="524" width="320" height="56" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <rect x="216" y="292" width="320" height="72" fill="rgba(181,64,29,0.08)" stroke="#b5401d" stroke-width="1.2"/>
+        <text x="232" y="97" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">DDR window</text>
+        <text x="232" y="113" fill="#4f5d75" font-size="11" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">AXI4 · 128-bit · cacheable</text>
+        <text x="204" y="80" fill="#2d3142" font-size="11" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="end">0xFFFF_FFFF</text>
+        <text x="204" y="127" fill="#2d3142" font-size="11" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="end">0x8000_0000</text>
+        <text x="548" y="103" fill="#4f5d75" font-size="11" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">2 GiB</text>
+        <text x="232" y="157" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">External flash (XIP)</text>
+        <text x="232" y="173" fill="#4f5d75" font-size="11" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">QSPI · read-only</text>
+        <text x="204" y="144" fill="#2d3142" font-size="11" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="end">0x7FFF_FFFF</text>
+        <text x="204" y="183" fill="#2d3142" font-size="11" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="end">0x6000_0000</text>
+        <text x="548" y="163" fill="#4f5d75" font-size="11" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">512 MiB</text>
+        <text x="232" y="208" fill="#4f5d75" font-size="14" font-weight="600" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">Reserved</text>
+        <polygon points="212,218 220,222 228,218 236,222 244,218 252,222 260,218 268,222 276,218 284,222 292,218 300,222 308,218 316,222 324,218 332,222 340,218 348,222 356,218 364,222 372,218 380,222 388,218 396,222 404,218 412,222 420,218 428,222 436,218 444,222 452,218 460,222 468,218 476,222 484,218 492,222 500,218 508,222 516,218 524,222 532,218 540,222 540,228 532,224 524,228 516,224 508,228 500,224 492,228 484,224 476,228 468,224 460,228 452,224 444,228 436,224 428,228 420,224 412,228 404,224 396,228 388,224 380,228 372,224 364,228 356,224 348,228 340,224 332,228 324,224 316,228 308,224 300,228 292,224 284,228 276,224 268,228 260,224 252,228 244,224 236,228 228,224 220,228 212,224" fill="#f5f5f5"/>
+        <polyline points="212,218 220,222 228,218 236,222 244,218 252,222 260,218 268,222 276,218 284,222 292,218 300,222 308,218 316,222 324,218 332,222 340,218 348,222 356,218 364,222 372,218 380,222 388,218 396,222 404,218 412,222 420,218 428,222 436,218 444,222 452,218 460,222 468,218 476,222 484,218 492,222 500,218 508,222 516,218 524,222 532,218 540,222" fill="none" stroke="#4f5d75" stroke-width="1"/>
+        <polyline points="212,224 220,228 228,224 236,228 244,224 252,228 260,224 268,228 276,224 284,228 292,224 300,228 308,224 316,228 324,224 332,228 340,224 348,228 356,224 364,228 372,224 380,228 388,224 396,228 404,224 412,228 420,224 428,228 436,224 444,228 452,224 460,228 468,224 476,228 484,224 492,228 500,224 508,228 516,224 524,228 532,224 540,228" fill="none" stroke="#4f5d75" stroke-width="1"/>
+        <text x="204" y="200" fill="#2d3142" font-size="11" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="end">0x5FFF_FFFF</text>
+        <text x="204" y="231" fill="#2d3142" font-size="11" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="end">0x4001_1000</text>
+        <text x="548" y="215" fill="#4f5d75" font-size="11" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">~512 MiB</text>
+        <text x="232" y="261" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">DMA controller</text>
+        <text x="232" y="277" fill="#4f5d75" font-size="11" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">AXI4-Lite · registers</text>
+        <text x="204" y="248" fill="#2d3142" font-size="11" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="end">0x4001_0FFF</text>
+        <text x="204" y="287" fill="#2d3142" font-size="11" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="end">0x4001_0000</text>
+        <text x="548" y="267" fill="#4f5d75" font-size="11" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">4 KiB</text>
+        <text x="232" y="325" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">APB peripherals</text>
+        <text x="232" y="341" fill="#b5401d" font-size="11" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">APB4 · 16 slots of 4 KiB</text>
+        <text x="204" y="304" fill="#2d3142" font-size="11" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="end">0x4000_FFFF</text>
+        <text x="204" y="359" fill="#2d3142" font-size="11" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="end">0x4000_0000</text>
+        <text x="548" y="331" fill="#4f5d75" font-size="11" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">64 KiB</text>
+        <text x="232" y="384" fill="#4f5d75" font-size="14" font-weight="600" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">Reserved</text>
+        <polygon points="212,394 220,398 228,394 236,398 244,394 252,398 260,394 268,398 276,394 284,398 292,394 300,398 308,394 316,398 324,394 332,398 340,394 348,398 356,394 364,398 372,394 380,398 388,394 396,398 404,394 412,398 420,394 428,398 436,394 444,398 452,394 460,398 468,394 476,398 484,394 492,398 500,394 508,398 516,394 524,398 532,394 540,398 540,404 532,400 524,404 516,400 508,404 500,400 492,404 484,400 476,404 468,400 460,404 452,400 444,404 436,400 428,404 420,400 412,404 404,400 396,404 388,400 380,404 372,400 364,404 356,400 348,404 340,400 332,404 324,400 316,404 308,400 300,404 292,400 284,404 276,400 268,404 260,400 252,404 244,400 236,404 228,400 220,404 212,400" fill="#f5f5f5"/>
+        <polyline points="212,394 220,398 228,394 236,398 244,394 252,398 260,394 268,398 276,394 284,398 292,394 300,398 308,394 316,398 324,394 332,398 340,394 348,398 356,394 364,398 372,394 380,398 388,394 396,398 404,394 412,398 420,394 428,398 436,394 444,398 452,394 460,398 468,394 476,398 484,394 492,398 500,394 508,398 516,394 524,398 532,394 540,398" fill="none" stroke="#4f5d75" stroke-width="1"/>
+        <polyline points="212,400 220,404 228,400 236,404 244,400 252,404 260,400 268,404 276,400 284,404 292,400 300,404 308,400 316,404 324,400 332,404 340,400 348,404 356,400 364,404 372,400 380,404 388,400 396,404 404,400 412,404 420,400 428,404 436,400 444,404 452,400 460,404 468,400 476,404 484,400 492,404 500,400 508,404 516,400 524,404 532,400 540,404" fill="none" stroke="#4f5d75" stroke-width="1"/>
+        <text x="204" y="376" fill="#2d3142" font-size="11" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="end">0x3FFF_FFFF</text>
+        <text x="204" y="407" fill="#2d3142" font-size="11" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="end">0x2004_0000</text>
+        <text x="548" y="391" fill="#4f5d75" font-size="11" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">~512 MiB</text>
+        <text x="232" y="441" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">On-chip SRAM</text>
+        <text x="232" y="457" fill="#4f5d75" font-size="11" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">AXI4 · 64-bit · zero wait state</text>
+        <text x="204" y="424" fill="#2d3142" font-size="11" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="end">0x2003_FFFF</text>
+        <text x="204" y="471" fill="#2d3142" font-size="11" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="end">0x2000_0000</text>
+        <text x="548" y="447" fill="#4f5d75" font-size="11" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">256 KiB</text>
+        <text x="232" y="496" fill="#4f5d75" font-size="14" font-weight="600" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">Reserved</text>
+        <polygon points="212,506 220,510 228,506 236,510 244,506 252,510 260,506 268,510 276,506 284,510 292,506 300,510 308,506 316,510 324,506 332,510 340,506 348,510 356,506 364,510 372,506 380,510 388,506 396,510 404,506 412,510 420,506 428,510 436,506 444,510 452,506 460,510 468,506 476,510 484,506 492,510 500,506 508,510 516,506 524,510 532,506 540,510 540,516 532,512 524,516 516,512 508,516 500,512 492,516 484,512 476,516 468,512 460,516 452,512 444,516 436,512 428,516 420,512 412,516 404,512 396,516 388,512 380,516 372,512 364,516 356,512 348,516 340,512 332,516 324,512 316,516 308,512 300,516 292,512 284,516 276,512 268,516 260,512 252,516 244,512 236,516 228,512 220,516 212,512" fill="#f5f5f5"/>
+        <polyline points="212,506 220,510 228,506 236,510 244,506 252,510 260,506 268,510 276,506 284,510 292,506 300,510 308,506 316,510 324,506 332,510 340,506 348,510 356,506 364,510 372,506 380,510 388,506 396,510 404,506 412,510 420,506 428,510 436,506 444,510 452,506 460,510 468,506 476,510 484,506 492,510 500,506 508,510 516,506 524,510 532,506 540,510" fill="none" stroke="#4f5d75" stroke-width="1"/>
+        <polyline points="212,512 220,516 228,512 236,516 244,512 252,516 260,512 268,516 276,512 284,516 292,512 300,516 308,512 316,516 324,512 332,516 340,512 348,516 356,512 364,516 372,512 380,516 388,512 396,516 404,512 412,516 420,512 428,516 436,512 444,516 452,512 460,516 468,512 476,516 484,512 492,516 500,512 508,516 516,512 524,516 532,512 540,516" fill="none" stroke="#4f5d75" stroke-width="1"/>
+        <text x="204" y="488" fill="#2d3142" font-size="11" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="end">0x1FFF_FFFF</text>
+        <text x="204" y="519" fill="#2d3142" font-size="11" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="end">0x0002_0000</text>
+        <text x="548" y="503" fill="#4f5d75" font-size="11" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">~512 MiB</text>
+        <text x="232" y="549" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">Boot ROM</text>
+        <text x="232" y="565" fill="#4f5d75" font-size="11" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">AXI4 · read-only</text>
+        <text x="204" y="536" fill="#2d3142" font-size="11" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="end">0x0001_FFFF</text>
+        <text x="204" y="575" fill="#2d3142" font-size="11" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="end">0x0000_0000</text>
+        <text x="548" y="555" fill="#4f5d75" font-size="11" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">128 KiB</text>
+        <!-- Detail of the APB window: absolute ranges inside each slot, size on the right -->
+        <rect x="832" y="172" width="288" height="64" fill="url(#hatch)" stroke="#4f5d75" stroke-width="1"/>
+        <rect x="832" y="236" width="288" height="48" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <rect x="832" y="284" width="288" height="48" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <rect x="832" y="332" width="288" height="48" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <rect x="832" y="380" width="288" height="48" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <rect x="832" y="428" width="288" height="48" fill="rgba(181,64,29,0.08)" stroke="#b5401d" stroke-width="1.2"/>
+        <text x="848" y="191" fill="#4f5d75" font-size="14" font-weight="600" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">Reserved</text>
+        <text x="848" y="207" fill="#4f5d75" font-size="11" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">0x4000_5000 – 0x4000_FFFF</text>
+        <text x="1104" y="199" fill="#4f5d75" font-size="11" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="end">44 KiB</text>
+        <polygon points="828,218 836,222 844,218 852,222 860,218 868,222 876,218 884,222 892,218 900,222 908,218 916,222 924,218 932,222 940,218 948,222 956,218 964,222 972,218 980,222 988,218 996,222 1004,218 1012,222 1020,218 1028,222 1036,218 1044,222 1052,218 1060,222 1068,218 1076,222 1084,218 1092,222 1100,218 1108,222 1116,218 1124,222 1124,228 1116,224 1108,228 1100,224 1092,228 1084,224 1076,228 1068,224 1060,228 1052,224 1044,228 1036,224 1028,228 1020,224 1012,228 1004,224 996,228 988,224 980,228 972,224 964,228 956,224 948,228 940,224 932,228 924,224 916,228 908,224 900,228 892,224 884,228 876,224 868,228 860,224 852,228 844,224 836,228 828,224" fill="#f5f5f5"/>
+        <polyline points="828,218 836,222 844,218 852,222 860,218 868,222 876,218 884,222 892,218 900,222 908,218 916,222 924,218 932,222 940,218 948,222 956,218 964,222 972,218 980,222 988,218 996,222 1004,218 1012,222 1020,218 1028,222 1036,218 1044,222 1052,218 1060,222 1068,218 1076,222 1084,218 1092,222 1100,218 1108,222 1116,218 1124,222" fill="none" stroke="#4f5d75" stroke-width="1"/>
+        <polyline points="828,224 836,228 844,224 852,228 860,224 868,228 876,224 884,228 892,224 900,228 908,224 916,228 924,224 932,228 940,224 948,228 956,224 964,228 972,224 980,228 988,224 996,228 1004,224 1012,228 1020,224 1028,228 1036,224 1044,228 1052,224 1060,228 1068,224 1076,228 1084,224 1092,228 1100,224 1108,228 1116,224 1124,228" fill="none" stroke="#4f5d75" stroke-width="1"/>
+        <text x="848" y="255" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">TIMER0</text>
+        <text x="848" y="271" fill="#4f5d75" font-size="11" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">0x4000_4000 – 0x4000_4FFF</text>
+        <text x="1104" y="263" fill="#4f5d75" font-size="11" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="end">4 KiB</text>
+        <text x="848" y="303" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">GPIO</text>
+        <text x="848" y="319" fill="#4f5d75" font-size="11" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">0x4000_3000 – 0x4000_3FFF</text>
+        <text x="1104" y="311" fill="#4f5d75" font-size="11" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="end">4 KiB</text>
+        <text x="848" y="351" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">I2C0</text>
+        <text x="848" y="367" fill="#4f5d75" font-size="11" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">0x4000_2000 – 0x4000_2FFF</text>
+        <text x="1104" y="359" fill="#4f5d75" font-size="11" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="end">4 KiB</text>
+        <text x="848" y="399" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">SPI0</text>
+        <text x="848" y="415" fill="#4f5d75" font-size="11" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">0x4000_1000 – 0x4000_1FFF</text>
+        <text x="1104" y="407" fill="#4f5d75" font-size="11" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="end">4 KiB</text>
+        <text x="848" y="447" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">UART0</text>
+        <text x="848" y="463" fill="#b5401d" font-size="11" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">0x4000_0000 – 0x4000_0FFF</text>
+        <text x="1104" y="455" fill="#4f5d75" font-size="11" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="end">4 KiB</text>
+        <!-- Legend: horizontal strip at the bottom -->
+        <text x="216" y="636" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" letter-spacing="0.18em">LEGEND</text>
+        <rect x="216" y="648" width="20" height="12" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="244" y="657" fill="#4f5d75" font-size="10" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">Mapped region</text>
+        <rect x="336" y="648" width="20" height="12" fill="url(#hatch)" stroke="#4f5d75" stroke-width="1"/>
+        <text x="364" y="657" fill="#4f5d75" font-size="10" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">Reserved · DECERR on access</text>
+        <polygon points="536,650 544,654 552,650 560,654 560,660 552,656 544,660 536,656" fill="#f5f5f5"/>
+        <polyline points="536,650 544,654 552,650 560,654" fill="none" stroke="#4f5d75" stroke-width="1"/>
+        <polyline points="536,656 544,660 552,656 560,660" fill="none" stroke="#4f5d75" stroke-width="1"/>
+        <text x="568" y="657" fill="#4f5d75" font-size="10" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">Range drawn shorter than scale</text>
+        <rect x="756" y="648" width="20" height="12" fill="rgba(181,64,29,0.08)" stroke="#b5401d" stroke-width="1.2"/>
+        <text x="784" y="657" fill="#4f5d75" font-size="10" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">In focus</text>
+        <text x="776" y="637" fill="#4f5d75" font-size="10" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-style="italic">Not to scale. High addresses at the top; band heights are chosen for reading.</text>
+
+      </svg>
+    </div>
+  </div>
+</body>
+</html>
+
