@@ -14,12 +14,13 @@ tests/                  # Tests of the skills
 .claude/settings.json            # Claude Code: how deep subagents can call subagents
 .opencode/agents -> ../agents    # OpenCode
 .opencode/skills -> ../skills
+.opencode/opencode.json          # OpenCode: how deep subagents can call subagents
 .github/agents  -> ../agents     # VS Code / GitHub Copilot
 .github/skills  -> ../skills
 ```
 
-Apart from `.claude/settings.json`, the tool folders only contain links, so a new agent or skill is
-picked up by every tool automatically.
+Apart from `.claude/settings.json` and `.opencode/opencode.json`, the tool folders only contain
+links, so a new agent or skill is picked up by every tool automatically.
 
 ## Rules
 
@@ -96,6 +97,12 @@ Orchestrator returns a dispatch schedule that the default agent runs instead.
   A project that reuses the harness needs this file too. It has limits:
   - the folder must be trusted for the setting to apply;
   - the cloud threads of a claude.ai project ignore it.
+- **OpenCode** does not allow it by default. `.opencode/opencode.json` sets `subagent_depth` to `2`,
+  for the same two layers. OpenCode 1.19.6 reads this file, or an `opencode.json` at the root, but
+  not a `.opencode.json`.
+- **Copilot CLI** allows it by default, so the harness has no settings file for it. Its limit,
+  `subagents.maxDepth`, can only be changed in the user's own settings: Copilot CLI 1.0.129 refuses
+  it in a repository's `.github/copilot/settings.json`.
 - **VS Code / Copilot** needs the `chat.subagents.allowInvocationsFromSubagents` setting.
 
 ## Symbolic links on Windows

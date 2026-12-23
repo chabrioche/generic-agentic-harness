@@ -3,7 +3,7 @@
 Status: **approved** on 2026-12-22 by the user, then shortened; no rule changed.
 
 The detail is in `AGENTS.md` and `agents/*.md`. Ids (`DL-xx`) are never reused: missing numbers
-were removed, and the next is DL-59.
+were removed, and the next is DL-60.
 
 ## 1. Why
 
@@ -49,8 +49,10 @@ Amber: the user decides.
 - **DL-16**: Choosing who carries out the plan approves it. They can also revise or cancel.
 - **DL-09**: Two kinds of writes need neither plan nor question: a skill's files for the agent's own
   memory, and temporary files outside the workspace.
+- **DL-59**: The default agent interacts with the user through its tool's built-in features when one
+  fits, and in plain text otherwise. A built-in plan approval does not replace the second choice.
 
-Details: `AGENTS.md`, "Workflow for a change", "Rules for the questions",
+Details: `AGENTS.md`, "Talking with the user", "Workflow for a change", "Rules for the questions",
 "What needs no plan and no question".
 
 ### Models
@@ -100,6 +102,8 @@ Details: `agents/analyzer.md`, "Mode: plan".
   `description`, so the Analyzer and the Orchestrator inherit writing tools.
 - **DL-39**: Risk in OpenCode: v1 lets an agent with no `mode` be used as a subagent, but v2 says it
   defaults to `primary`, which would block the three agents. Test before declaring v2 supported.
+- OpenCode: subagents call no other agent unless `subagent_depth` is raised, which
+  `.opencode/opencode.json` does. A real nested loop is untested there.
 - OpenCode: nested calls follow the caller's permissions; model choice at launch is unconfirmed.
 - VS Code: a chosen model must stay within the main model's cost tier.
 - Q1, open: should agent files stay limited to `name` and `description`? Tool-specific fields could

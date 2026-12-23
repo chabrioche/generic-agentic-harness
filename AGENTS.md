@@ -14,6 +14,17 @@ Never say that a change is small enough to go without a plan.
 Make a suggestion only for the [models](#models) of the subagents.
 Within what the user chose, you work freely.
 
+## Talking with the user
+
+Use your tool's built-in features to interact with the user whenever it has one that fits: to ask a
+question, offer choices or show progress.
+For example, ask with `AskUserQuestion` in Claude Code, `question` in OpenCode or `ask_user` in
+Copilot CLI.
+
+- This holds for every exchange, including the questions a skill or a subagent raises.
+- Use plain text only when there is no such feature.
+- A built-in plan approval does not replace [question 2](#workflow-for-a-change).
+
 ## Workflow for a change
 
 Follow these steps for every request that creates, edits, moves or deletes a file in the workspace,
@@ -56,9 +67,6 @@ Example of question 2, once the plan is shown:
 
 ### Rules for the questions
 
-- For every question with a set of possible answers, prefer your tool's built-in way of offering
-  choices.
-  Ask in plain text only when there is none.
 - For questions 1 and 2, mark no option as recommended.
 - Wait for an explicit answer.
   Silence, or a reply that does not pick an option, is not an answer: ask again.
