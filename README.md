@@ -43,7 +43,9 @@ Clone the repository, then copy the harness into your project:
 ```sh
 git clone https://github.com/chabrioche/generic-agentic-harness.git
 cd generic-agentic-harness
-cp -RP AGENTS.md CLAUDE.md agents skills .claude .github .opencode /path/to/your-project/
+cp -RP AGENTS.md CLAUDE.md agents skills .claude .opencode /path/to/your-project/
+mkdir -p /path/to/your-project/.github
+cp -RP .github/agents .github/skills /path/to/your-project/.github/
 ```
 
 This replaces files with the same name, such as an existing `AGENTS.md`.

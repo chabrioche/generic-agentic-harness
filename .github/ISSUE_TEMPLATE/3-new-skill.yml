@@ -1,0 +1,30 @@
+name: New skill
+description: Suggest a new skill.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please read the [skill format](https://github.com/chabrioche/generic-agentic-harness/blob/main/CONTRIBUTING.md#skill-format) first.
+  - type: input
+    id: name
+    attributes:
+      label: Name of the skill
+      description: Start with `guidelines-for-`, `tools-for-` or `methods-for-`.
+      placeholder: tools-for-something
+    validations:
+      required: true
+  - type: textarea
+    id: purpose
+    attributes:
+      label: What does the skill do?
+      description: Give one or two examples of when to use it.
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Who is the author, and what is the license?
+      description: If the skill uses the work of other people, add the links and the licenses.
+    validations:
+      required: true
