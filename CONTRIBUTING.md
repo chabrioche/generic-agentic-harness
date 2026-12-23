@@ -132,7 +132,7 @@ This repository is also a plugin. It gives the agents, the skills and `AGENTS.md
 | --- | --- | --- |
 | Claude Code | `.claude-plugin/plugin.json` | `hooks/hooks.json` |
 | Copilot CLI, VS Code | `.github/plugin/plugin.json` | `hooks/copilot.json` |
-| OpenCode | `package.json` | `hooks/opencode.js` |
+| OpenCode | `package.json` | `hooks/opencode.mjs` |
 
 ### For users
 
