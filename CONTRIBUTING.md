@@ -91,6 +91,45 @@ python3 -m unittest discover -s tests/tools-for-diagrams -v
 The tests do not need network access.
 If a program is missing on your computer, the tests that need it are skipped.
 
+### Checks on GitHub
+
+GitHub runs two checks on each pull request:
+
+- **Repository**: agents, skills, links, licenses and JSON files follow the rules of this page.
+- **Skills**: all the tests of the skills pass, and no test is skipped.
+
+You can run the first check on your computer.
+Run `git add` first, because the check reads only the files that Git knows:
+
+```sh
+python3 tests/repository/check_repository.py
+```
+
+If you change this check, run its tests too:
+
+```sh
+python3 -m unittest discover -s tests/repository -v
+```
+
+### Optional: SkillEvaluator
+
+[SkillEvaluator](https://github.com/NVIDIA/SkillEvaluator) is a tool from NVIDIA that looks for
+quality and security problems in a skill.
+You can use it when you add or change a skill.
+You need Python 3.12, 3.13 or 3.14. Its first level (tier 1) is free and calls no AI model:
+
+```sh
+pip install skillevaluator
+skillevaluator validate skills/<skill-name> --tiers 1 --no-llm
+```
+
+The tool writes its reports in a `reports/` folder. Do not commit this folder.
+
+Read the results with care, because some alerts are wrong.
+For example, it reports "reset state" in a diagram guide as an attack.
+With version 1.5.0, `tools-for-diagrams` and `tools-for-documentation` do not pass.
+This does not block a pull request.
+
 ## Nested subagents
 
 In a delivery loop, the Orchestrator calls the Builder and the Analyzer.
