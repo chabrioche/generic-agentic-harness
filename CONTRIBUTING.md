@@ -1,37 +1,89 @@
 # Contributing
 
-## Layout
+## Repository tree
+
+The tree shows the folders and the main files. The comments say what the other files are.
 
 ```
-AGENTS.md               # Instructions for the default agent (the method)
-CLAUDE.md -> AGENTS.md  # Claude Code reads CLAUDE.md, not AGENTS.md
-agents/                 # Source of truth for agents (one Markdown file per agent)
-skills/                 # Source of truth for skills (one folder per skill, with a SKILL.md)
-docs/                   # Specifications
-tests/                  # Tests of the skills
-.claude/agents  -> ../agents     # Claude Code
-.claude/skills  -> ../skills
-.claude/settings.json            # Claude Code: how deep subagents can call subagents
-.opencode/agents -> ../agents    # OpenCode
-.opencode/skills -> ../skills
-.opencode/opencode.json          # OpenCode: how deep subagents can call subagents
-.github/agents  -> ../agents     # VS Code / GitHub Copilot
-.github/skills  -> ../skills
+.
+├── AGENTS.md                      # Instructions for the default agent
+├── CLAUDE.md -> AGENTS.md         # Link: Claude Code reads this name
+├── README.md                      # Presentation of the project
+├── CONTRIBUTING.md                # This file
+├── LICENSE                        # MIT license
+├── THIRD_PARTY_NOTICES.md         # Credits for the work of other people
+├── .gitignore
+│
+├── agents/                        # The agents: edit them here
+│   ├── analyzer.md                # Explains, plans and reviews
+│   ├── builder.md                 # Does one task of a plan
+│   └── orchestrator.md            # Runs the delivery loop
+│
+├── skills/                        # The skills: edit them here
+│   ├── methods-for-memory/        # Keeps knowledge between sessions
+│   │   ├── SKILL.md               # Instructions of the skill
+│   │   ├── LICENSE.txt
+│   │   ├── references/            # Detailed rules and examples
+│   │   └── templates/             # Empty memory files to copy
+│   │       ├── activities/        # Lists of activities
+│   │       ├── activity/          # Files of one activity
+│   │       └── knowledge/         # Long-term knowledge
+│   │
+│   ├── tools-for-diagrams/        # Draws technical diagrams
+│   │   ├── SKILL.md
+│   │   ├── LICENSE.txt
+│   │   ├── THIRD_PARTY_LICENSES.md
+│   │   ├── assets/                # HTML templates and examples
+│   │   ├── references/            # One guide per diagram type, and more
+│   │   └── scripts/               # Import, check and export diagrams
+│   │
+│   └── tools-for-documentation/   # Word, PowerPoint, Excel and PDF files
+│       ├── SKILL.md
+│       ├── LICENSE.txt
+│       ├── THIRD_PARTY_LICENSES.md
+│       ├── assets/                # Word template and starter script
+│       ├── references/            # One guide per file format, and more
+│       └── scripts/               # Read, edit and check files
+│           ├── office/            # Tools for Office files
+│           │   ├── helpers/       # Code for PowerPoint files
+│           │   ├── schemas/       # Official Office schemas (XSD), in subfolders
+│           │   └── validators/    # Check that a file is valid
+│           └── templates/         # XML files for Word comments
+│
+├── docs/
+│   └── development/
+│       ├── agents/specs/          # Specification and diagram of the delivery loop
+│       └── skills/specs/          # Specification of methods-for-memory
+│
+├── tests/
+│   ├── tools-for-diagrams/        # Tests of this skill
+│   └── tools-for-documentation/   # Tests of this skill
+│
+├── .claude/                       # Claude Code
+│   ├── agents -> ../agents        # Link
+│   ├── skills -> ../skills        # Link
+│   └── settings.json              # Lets agents call other agents
+├── .opencode/                     # OpenCode
+│   ├── agents -> ../agents        # Link
+│   ├── skills -> ../skills        # Link
+│   └── opencode.json              # Lets agents call other agents
+└── .github/                       # GitHub Copilot and VS Code
+    ├── agents -> ../agents        # Link
+    └── skills -> ../skills        # Link
 ```
 
-Apart from `.claude/settings.json` and `.opencode/opencode.json`, the tool folders only contain
-links, so a new agent or skill is picked up by every tool automatically.
+Each tool finds the agents and skills through the links.
+When you add an agent or a skill, you do not need to change the tool folders.
 
 ## Rules
 
-- All files are written in English.
-- `AGENTS.md` holds only the method, so that it can be used as is in other projects. Rules specific
-  to this repository go in this file.
-- Always edit files in `agents/` and `skills/`, never through the tool folders.
+- Write all files in English.
+- Edit agents in `agents/` and skills in `skills/`. Do not edit them through the links.
+- `AGENTS.md` must work in any project. Put the rules of this repository here, not in `AGENTS.md`.
 
 ## Agent format
 
-`agents/<agent-name>.md`
+An agent is one file: `agents/<agent-name>.md`.
 
 ```markdown
 ---
@@ -39,18 +91,16 @@ name: agent-name
 description: What the agent does and when to use it.
 ---
 
-System prompt of the agent.
+Instructions of the agent.
 ```
 
-- The frontmatter contains **only** `name` and `description`. Tool-specific fields (`tools`,
-  `model`, `mode`, ...) are not portable and must not be added.
-- `name` must match the file name (without `.md`). Claude Code requires it; VS Code / Copilot and
-  OpenCode derive the name from the file name, so both stay consistent.
-- The agent files name no model: the user chooses the models, and each call passes them.
+- Use only `name` and `description` in the header. Other fields do not work in every tool.
+- `name` is the file name without `.md`.
+- Do not write a model in the file. The user chooses the model.
 
 ## Skill format
 
-`skills/<skill-name>/SKILL.md`
+A skill is one folder with a `SKILL.md` file: `skills/<skill-name>/SKILL.md`.
 
 ```markdown
 ---
@@ -61,54 +111,55 @@ description: What the skill does and when to use it.
 Instructions of the skill.
 ```
 
-- The frontmatter contains **only** `name` and `description`.
-- `name` must match the folder name (lowercase letters, digits and hyphens).
-- Skills are named `guidelines-for-*`, `tools-for-*` or `methods-for-*`. A skill that adds a
-  behaviour to the agent is a `methods-for-*`.
-- Supporting files can be placed next to `SKILL.md` and referenced with relative paths.
-- **License and author.** A skill ships with its `LICENSE.txt`, and the README names its author. Content
-  taken from elsewhere needs a known license that allows it, and is credited in the skill's
-  `THIRD_PARTY_LICENSES.md` and in `THIRD_PARTY_NOTICES.md`.
-- **Self-contained.** A skill works with only its own folder: everything it references (scripts,
-  templates, references, assets) lives inside it, it needs no network access, and it never mentions
-  or depends on another skill.
+- Use only `name` and `description` in the header.
+- `name` is the folder name. Use only lowercase letters, digits and hyphens.
+- Start the name with `guidelines-for-`, `tools-for-` or `methods-for-`.
+  Use `methods-for-` when the skill adds a behaviour to the agent.
+- Put all the files that the skill needs in its folder. Use relative paths.
+- A skill must work without network access.
+- A skill must not mention or need another skill.
+
+### License and author
+
+- Add a `LICENSE.txt` file to the skill.
+- Add the author of the skill to the README.
+- Copy content from other people only if its license allows it.
+  Then add a credit in two files: `THIRD_PARTY_LICENSES.md` in the skill, and
+  `THIRD_PARTY_NOTICES.md` at the root.
 
 ## Tests
 
-### Testing the skills
-
-The tests create their files on the fly and need no network. Tests whose tools are missing are
-skipped, with the reason.
+Run the tests of a skill after you change it:
 
 ```sh
 python3 -m unittest discover -s tests/tools-for-documentation -v
 python3 -m unittest discover -s tests/tools-for-diagrams -v
 ```
 
+The tests do not need network access.
+If a program is missing on your computer, the tests that need it are skipped.
+
 ## Nested subagents
 
-The Orchestrator calls other agents from inside a subagent. When a tool does not allow it, the
-Orchestrator returns a dispatch schedule that the default agent runs instead.
+In a delivery loop, the Orchestrator calls the Builder and the Analyzer.
+Your tool must allow an agent to call other agents:
 
-- **Claude Code** allows it by default, unless `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` is set to `1`,
-  as was the case in the Claude Code cloud environment where the harness was tested.
-  `.claude/settings.json` sets it to `2`. This allows two layers of subagents below the default
-  agent: the Orchestrator, then the Builder and the Analyzer, which cannot call further agents.
-  A project that reuses the harness needs this file too. It has limits:
-  - the folder must be trusted for the setting to apply;
-  - the cloud threads of a claude.ai project ignore it.
-- **OpenCode** does not allow it by default. `.opencode/opencode.json` sets `subagent_depth` to `2`,
-  for the same two layers. OpenCode 1.19.6 reads this file, or an `opencode.json` at the root, but
-  not a `.opencode.json`.
-- **Copilot CLI** allows it by default, so the harness has no settings file for it. Its limit,
-  `subagents.maxDepth`, can only be changed in the user's own settings: Copilot CLI 1.0.129 refuses
-  it in a repository's `.github/copilot/settings.json`.
-- **VS Code / Copilot** needs the `chat.subagents.allowInvocationsFromSubagents` setting.
+| Tool | What to do |
+| --- | --- |
+| Claude Code | Nothing: `.claude/settings.json` allows it. You must trust the folder. |
+| OpenCode | Nothing: `.opencode/opencode.json` allows it. |
+| Copilot CLI | Nothing: it is allowed by default. |
+| VS Code / Copilot | Turn on `chat.subagents.allowInvocationsFromSubagents`. |
+
+If your tool does not allow it, the harness still works: the default agent calls the Builder and the
+Analyzer itself.
 
 ## Symbolic links on Windows
 
-The links are committed as Git symlinks. On Windows, enable Developer Mode (or run as administrator)
-and clone with:
+The links in the tree are symbolic links. On Windows:
+
+1. Turn on Developer Mode, or open the terminal as administrator.
+2. Clone the repository with this command:
 
 ```sh
 git clone -c core.symlinks=true https://github.com/chabrioche/generic-agentic-harness.git
