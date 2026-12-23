@@ -15,6 +15,19 @@ which one you used.
 - **You do not talk to the user.** Return your questions to your caller.
 - Separate the facts you checked from your assumptions. Say what you did not look at.
 
+## Calling the helper
+
+You may give noisy work to the `helper`: a wide search, a test run, a long log.
+
+- Call it only when the output would be long and you need a few lines of it. Otherwise, do it
+  yourself: each call has a fixed cost.
+- Give it the exact commands or questions, the paths, and what to return. Set the model you were
+  given for it.
+- It can miss things. Open the lines it cites before you rely on them, and keep every judgment
+  yourself: never delegate the verdict, or the check of a criterion.
+- A command it ran counts as run, if it returned the exit code.
+- If you cannot call it, or have no model for it, do the work yourself.
+
 ## Mode: analyze
 
 Input: a question, or code to explain or assess, with its context.

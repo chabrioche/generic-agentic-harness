@@ -13,6 +13,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 # Claude Code keeps only a preview of a longer output. Its limit is 10,000: the rest is for a longer path.
 MAX_CHARACTERS = 9500
+# The Orchestrator calls the Builder and the Analyzer, which call the Helper.
+LEVELS = 3
 
 
 def load(path):
@@ -71,6 +73,10 @@ class Plugin(unittest.TestCase):
         self.assertEqual((done.returncode, done.stderr), (0, ""))
         self.assertEqual(json.loads(done.stdout), {"additionalContext": self.hook_output()})
 
+    def test_settings_allow_every_level_of_agents(self):
+        self.assertEqual(load(".claude/settings.json")["env"]["CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH"], str(LEVELS))
+        self.assertEqual(load(".opencode/opencode.json")["subagent_depth"], LEVELS)
+
     @unittest.skipUnless(shutil.which("node"), "needs Node.js")
     def test_opencode_gets_the_agents_the_skills_and_the_rules(self):
         script = """
@@ -86,7 +92,7 @@ class Plugin(unittest.TestCase):
         config = json.loads(done.stdout)
         self.assertEqual(config["instructions"], ["mine.md", str(ROOT / "AGENTS.md")])
         self.assertEqual(config["skills"], {"paths": [str(ROOT / "skills")]})
-        self.assertEqual(config["subagent_depth"], 2)
+        self.assertEqual(config["subagent_depth"], LEVELS)
         self.assertEqual(set(config["agent"]), {agent.stem for agent in (ROOT / "agents").glob("*.md")})
         self.assertEqual(config["agent"]["builder"]["model"], "mine")
         for name, agent in config["agent"].items():

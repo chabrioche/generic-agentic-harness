@@ -15,8 +15,8 @@ export const AgenticHarness = async () => ({
   config: async (config) => {
     config.instructions = [...(config.instructions ?? []), path.join(root, "AGENTS.md")]
     config.skills = { ...config.skills, paths: [...(config.skills?.paths ?? []), path.join(root, "skills")] }
-    // The Orchestrator calls the other agents: this needs two levels.
-    config.subagent_depth = Math.max(config.subagent_depth ?? 0, 2)
+    // The Orchestrator calls the Builder and the Analyzer, which call the Helper: this needs three levels.
+    config.subagent_depth = Math.max(config.subagent_depth ?? 0, 3)
     config.agent ??= {}
     for (const file of readdirSync(path.join(root, "agents"))) {
       if (!file.endsWith(".md")) continue

@@ -170,8 +170,8 @@ This repository is also a plugin. It gives the agents, the skills and `AGENTS.md
 
 ## Nested subagents
 
-In a delivery loop, the Orchestrator calls the Builder and the Analyzer.
-Your tool must allow an agent to call other agents:
+In a delivery loop, the Orchestrator calls the Builder and the Analyzer, and they can call the Helper.
+Your tool must allow three levels of agents:
 
 | Tool | What to do |
 | --- | --- |
@@ -181,7 +181,7 @@ Your tool must allow an agent to call other agents:
 | VS Code / Copilot | Turn on `chat.subagents.allowInvocationsFromSubagents`. |
 
 If your tool does not allow it, the harness still works: the default agent calls the Builder and the
-Analyzer itself.
+Analyzer itself. If they cannot call the Helper, they do its work themselves.
 
 ## Symbolic links on Windows
 
