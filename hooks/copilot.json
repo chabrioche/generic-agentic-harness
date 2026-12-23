@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "type": "command",
+        "bash": "sh \"$COPILOT_PLUGIN_ROOT/hooks/copilot.sh\"",
+        "powershell": "$r = $env:COPILOT_PLUGIN_ROOT; $t = \"Plugin folder: $r`n\" + [IO.File]::ReadAllText(\"$r/hooks/preamble.md\") + [IO.File]::ReadAllText(\"$r/AGENTS.md\"); @{ additionalContext = $t } | ConvertTo-Json -Compress"
+      }
+    ]
+  }
+}

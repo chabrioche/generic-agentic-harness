@@ -19,11 +19,12 @@ The tree shows only the main files and folders.
 │   └── tools-for-documentation/   # Word, PowerPoint, Excel and PDF files
 ├── docs/                          # Specifications
 ├── tests/                         # Tests of the skills
-├── .claude-plugin/                # Claude Code plugin: its description
-├── hooks/                         # Claude Code plugin: gives AGENTS.md to each session
+├── .claude-plugin/                # Plugin: description for Claude Code
+├── package.json                   # Plugin: description for OpenCode
+├── hooks/                         # Plugin: gives AGENTS.md to each session
 ├── .claude/                       # Claude Code: links and settings
 ├── .opencode/                     # OpenCode: links and settings
-└── .github/                       # GitHub Copilot and VS Code: links
+└── .github/                       # GitHub Copilot and VS Code: links, description of the plugin
 ```
 
 Each tool finds the agents and skills through the links.
@@ -133,25 +134,47 @@ For example, it reports "reset state" in a diagram guide as an attack.
 With version 1.5.0, `tools-for-diagrams` and `tools-for-documentation` do not pass.
 This does not block a pull request.
 
-## Claude Code plugin
+## Plugin
 
-This repository is also a Claude Code plugin. At the start of each session, a hook gives
-`hooks/preamble.md`, then `AGENTS.md`, to the default agent.
+This repository is also a plugin. It gives the agents, the skills and `AGENTS.md` to each session:
 
-For users:
+| Tool | Description of the plugin | What gives `AGENTS.md` |
+| --- | --- | --- |
+| Claude Code | `.claude-plugin/plugin.json` | `hooks/hooks.json` |
+| Copilot CLI, VS Code | `.github/plugin/plugin.json` | `hooks/copilot.json` |
+| OpenCode | `package.json` | `hooks/opencode.js` |
 
-- You need Claude Code 2.1.292 or later.
-- To update: `claude plugin update agentic-harness@chabrioche --scope project`.
-- In a team, commit `.claude/settings.json`. Each person runs the install command once.
-- To keep the plugin for yourself, use `--scope local` instead of `--scope project`.
+### For users
+
+| Tool | Update | Remove |
+| --- | --- | --- |
+| Claude Code | `claude plugin update agentic-harness@chabrioche --scope project` | `claude plugin uninstall agentic-harness@chabrioche --scope project` |
+| Copilot CLI | `copilot plugin update agentic-harness@chabrioche` | `copilot plugin uninstall agentic-harness@chabrioche` |
+| OpenCode | Delete its folder in `~/.cache/opencode/packages`, then start again | Remove the line from `opencode.json` |
+| VS Code | `Chat: Update Plugins` | In the list of plugins |
+
+- Claude Code: you need version 2.1.292 or later. In a team, commit `.claude/settings.json`. Each
+  person runs the install command once. To keep the plugin for yourself, use `--scope local`.
+- Copilot CLI: to install in one project only, do not run the commands. Copy this into its
+  `.github/copilot/settings.json`:
+
+  ```json
+  {
+    "extraKnownMarketplaces": {
+      "chabrioche": { "source": { "source": "github", "repo": "chabrioche/generic-agentic-harness" } }
+    },
+    "enabledPlugins": { "agentic-harness@chabrioche": true }
+  }
+  ```
+
 - Do not use the plugin in a project that already has a copy of the harness, or in this
   repository: the rules would load twice.
-- The plugin is not tested on Windows.
+- The plugin is not tested on Windows or in VS Code.
 
-For contributors:
+### For contributors
 
-- Do not add a version: without one, each commit on `main` is an update.
-- Keep the text of the hook under 9,500 characters: Claude Code cuts a text over 10,000.
+- Do not add a version to the two `plugin.json` files: without one, each commit on `main` is an update.
+- Keep the text of the Claude Code hook under 9,500 characters: Claude Code cuts a text over 10,000.
 - If you add an agent, add its name to `hooks/preamble.md`.
 - Check the plugin with `claude plugin validate .`.
 
