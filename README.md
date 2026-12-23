@@ -22,6 +22,22 @@ See [how it works](docs/development/agents/specs/harness-flow.svg) in one diagra
 It also comes with [three skills](skills), for memory between sessions, technical diagrams and office
 documents. Their authors are in the [credits](THIRD_PARTY_NOTICES.md).
 
+## Install
+
+For Claude Code, run this command in your project folder, then start a new session:
+
+```sh
+claude plugin install agentic-harness --marketplace chabrioche/generic-agentic-harness --scope project
+```
+
+It changes only `.claude/settings.json` in your project. To remove the harness:
+
+```sh
+claude plugin uninstall agentic-harness@chabrioche --scope project
+```
+
+See [updates, teams and limits](CONTRIBUTING.md#claude-code-plugin).
+
 ## License
 
 [MIT](LICENSE), except `tools-for-documentation` (Apache 2.0). See the

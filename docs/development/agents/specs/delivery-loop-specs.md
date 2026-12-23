@@ -3,7 +3,7 @@
 Status: **approved** on 2026-12-22 by the user, then shortened; no rule changed.
 
 The detail is in `AGENTS.md` and `agents/*.md`. Ids (`DL-xx`) are never reused: missing numbers
-were removed, and the next is DL-60.
+were removed, and the next is DL-61.
 
 ## 1. Why
 
@@ -93,8 +93,10 @@ Details: `agents/orchestrator.md`; `agents/analyzer.md`, "Mode: review";
 
 - **DL-40**: `AGENTS.md` stays short, because Claude Code also loads it in subagents.
 - **DL-41**: The plan format exists only in `agents/analyzer.md`.
+- **DL-60**: The Claude Code plugin gives `AGENTS.md` to every session through a hook. It adds only
+  what depends on the installation: the plugin's folder and the names of the agents.
 
-Details: `agents/analyzer.md`, "Mode: plan".
+Details: `agents/analyzer.md`, "Mode: plan"; `hooks/`.
 
 ## 5. Known limits
 
@@ -106,6 +108,7 @@ Details: `agents/analyzer.md`, "Mode: plan".
   `.opencode/opencode.json` does. A real nested loop is untested there.
 - OpenCode: nested calls follow the caller's permissions; model choice at launch is unconfirmed.
 - VS Code: a chosen model must stay within the main model's cost tier.
+- Claude Code plugin: no recorded run in a real session, or on Windows.
 - Q1, open: should agent files stay limited to `name` and `description`? Tool-specific fields could
   lift DL-38 and DL-39, at the price of one version per tool.
 
