@@ -24,6 +24,7 @@ SKILL_PREFIXES = ("guidelines-for-", "methods-for-", "tools-for-")
 # The files a skill copies elsewhere: their links are examples.
 TEMPLATES = re.compile(r"skills/[^/]+/templates/")
 SYMLINK = "120000"
+CREDITS = "THIRD_PARTY_NOTICES.md"
 
 
 def tracked_files(root):
@@ -151,24 +152,18 @@ class Checker:
             if f"{folder}/LICENSE.txt" not in self.files:
                 self.problem(folder, "no LICENSE.txt")
             if not authors.get(skill):
-                self.problem("README.md", f"the skills table must name the author of {skill}")
+                self.problem(CREDITS, f"must name the author of {skill}")
 
     def authors(self):
-        """The authors in the skills table of the README: skill -> author."""
-        if "README.md" not in self.files:
+        """The authors in the credits: skill -> author, from the "Author:" line under each skill's title."""
+        if CREDITS not in self.files:
             return {}
-        authors, column = {}, None
-        for line in self.read("README.md").splitlines():
-            if not line.startswith("|"):
-                column = None
-                continue
-            cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
-            if column is None:
-                column = cells.index("Author") if "Author" in cells else -1
-            elif 0 < column < len(cells):
-                found = re.search(r"\(skills/([^/)]+)/", cells[0])
-                if found:
-                    authors[found[1]] = cells[column]
+        authors, skill = {}, None
+        for line in self.read(CREDITS).splitlines():
+            if line.startswith("## "):
+                skill = line[3:].strip()
+            elif skill and line.startswith("Author:"):
+                authors[skill] = line.removeprefix("Author:").strip()
         return authors
 
     def check_json(self):

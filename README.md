@@ -19,6 +19,9 @@ This harness keeps [the engineer in control](https://github.com/chabrioche/lets-
 
 See [how it works](docs/development/agents/specs/harness-flow.svg) in one diagram.
 
+It also comes with [three skills](skills), for memory between sessions, technical diagrams and office
+documents. Their authors are in the [credits](THIRD_PARTY_NOTICES.md).
+
 ## Install
 
 For Claude Code, run this command in your project folder, then start a new session:
@@ -34,14 +37,6 @@ claude plugin uninstall agentic-harness@chabrioche --scope project
 ```
 
 See [updates, teams and limits](CONTRIBUTING.md#claude-code-plugin).
-
-## Skills
-
-| Skill | Use it for | Author |
-| --- | --- | --- |
-| [`methods-for-memory`](skills/methods-for-memory/SKILL.md) | Plans and decisions kept between sessions | [chabrioche](https://github.com/chabrioche) |
-| [`tools-for-diagrams`](skills/tools-for-diagrams/SKILL.md) | Software and hardware diagrams | [Cathryn Lavery](https://github.com/cathrynlavery/diagram-design), adapted by chabrioche |
-| [`tools-for-documentation`](skills/tools-for-documentation/SKILL.md) | Word, PowerPoint, Excel and PDF files | [Anthropic](https://github.com/anthropics/skills), adapted by chabrioche |
 
 ## License
 

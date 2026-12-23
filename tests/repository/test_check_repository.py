@@ -15,8 +15,7 @@ import check_repository  # noqa: E402
 
 SKILL = "skills/tools-for-tests"
 HEADER = "---\nname: {}\ndescription: Does a thing.\n---\n\nInstructions.\n"
-README = ("# Sample\n\n| Skill | Use it to | Author |\n| --- | --- | --- |\n"
-          f"| [`tools-for-tests`]({SKILL}/SKILL.md) | Test | [someone](https://example.com) |\n")
+CREDITS = "# Credits\n\n## tools-for-tests\n\nAuthor: [someone](https://example.com)\n"
 
 
 class CheckRepository(unittest.TestCase):
@@ -26,7 +25,8 @@ class CheckRepository(unittest.TestCase):
         self.root = Path(folder.name)
         self.git("init", "-q")
         self.write("AGENTS.md", "# Method\n")
-        self.write("README.md", README)
+        self.write("README.md", "# Sample\n")
+        self.write("THIRD_PARTY_NOTICES.md", CREDITS)
         self.write("agents/.gitkeep", "")
         self.write("agents/helper.md", HEADER.format("helper"))
         self.write(f"{SKILL}/SKILL.md", HEADER.format("tools-for-tests"))
@@ -149,10 +149,11 @@ class CheckRepository(unittest.TestCase):
         self.assert_problem(SKILL, "no LICENSE.txt")
 
     def test_no_author(self):
-        for readme in ("# Sample\n", README.replace("[someone](https://example.com)", "")):
-            with self.subTest(readme):
-                self.write("README.md", readme)
-                self.assert_problem("README.md", "the author of tools-for-tests")
+        for credits in ("# Credits\n", CREDITS.replace("[someone](https://example.com)", ""),
+                        CREDITS.replace("tools-for-tests", "tools-for-others")):
+            with self.subTest(credits):
+                self.write("THIRD_PARTY_NOTICES.md", credits)
+                self.assert_problem("THIRD_PARTY_NOTICES.md", "the author of tools-for-tests")
 
     def test_invalid_json(self):
         self.write(".claude/settings.json", "{,}\n")
