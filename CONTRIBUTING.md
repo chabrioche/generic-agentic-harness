@@ -2,7 +2,7 @@
 
 ## Repository tree
 
-The tree shows the folders and the main files. The comments say what the other files are.
+The tree shows only the main files and folders.
 
 ```
 .
@@ -12,64 +12,16 @@ The tree shows the folders and the main files. The comments say what the other f
 ├── CONTRIBUTING.md                # This file
 ├── LICENSE                        # MIT license
 ├── THIRD_PARTY_NOTICES.md         # Credits for the work of other people
-├── .gitignore
-│
-├── agents/                        # The agents: edit them here
-│   ├── analyzer.md                # Explains, plans and reviews
-│   ├── builder.md                 # Does one task of a plan
-│   └── orchestrator.md            # Runs the delivery loop
-│
-├── skills/                        # The skills: edit them here
+├── agents/                        # The agents: one file per agent
+├── skills/                        # The skills: one folder per skill
 │   ├── methods-for-memory/        # Keeps knowledge between sessions
-│   │   ├── SKILL.md               # Instructions of the skill
-│   │   ├── LICENSE.txt
-│   │   ├── references/            # Detailed rules and examples
-│   │   └── templates/             # Empty memory files to copy
-│   │       ├── activities/        # Lists of activities
-│   │       ├── activity/          # Files of one activity
-│   │       └── knowledge/         # Long-term knowledge
-│   │
 │   ├── tools-for-diagrams/        # Draws technical diagrams
-│   │   ├── SKILL.md
-│   │   ├── LICENSE.txt
-│   │   ├── THIRD_PARTY_LICENSES.md
-│   │   ├── assets/                # HTML templates and examples
-│   │   ├── references/            # One guide per diagram type, and more
-│   │   └── scripts/               # Import, check and export diagrams
-│   │
 │   └── tools-for-documentation/   # Word, PowerPoint, Excel and PDF files
-│       ├── SKILL.md
-│       ├── LICENSE.txt
-│       ├── THIRD_PARTY_LICENSES.md
-│       ├── assets/                # Word template and starter script
-│       ├── references/            # One guide per file format, and more
-│       └── scripts/               # Read, edit and check files
-│           ├── office/            # Tools for Office files
-│           │   ├── helpers/       # Code for PowerPoint files
-│           │   ├── schemas/       # Official Office schemas (XSD), in subfolders
-│           │   └── validators/    # Check that a file is valid
-│           └── templates/         # XML files for Word comments
-│
-├── docs/
-│   └── development/
-│       ├── agents/specs/          # Specification and diagram of the delivery loop
-│       └── skills/specs/          # Specification of methods-for-memory
-│
-├── tests/
-│   ├── tools-for-diagrams/        # Tests of this skill
-│   └── tools-for-documentation/   # Tests of this skill
-│
-├── .claude/                       # Claude Code
-│   ├── agents -> ../agents        # Link
-│   ├── skills -> ../skills        # Link
-│   └── settings.json              # Lets agents call other agents
-├── .opencode/                     # OpenCode
-│   ├── agents -> ../agents        # Link
-│   ├── skills -> ../skills        # Link
-│   └── opencode.json              # Lets agents call other agents
-└── .github/                       # GitHub Copilot and VS Code
-    ├── agents -> ../agents        # Link
-    └── skills -> ../skills        # Link
+├── docs/                          # Specifications
+├── tests/                         # Tests of the skills
+├── .claude/                       # Claude Code: links and settings
+├── .opencode/                     # OpenCode: links and settings
+└── .github/                       # GitHub Copilot and VS Code: links
 ```
 
 Each tool finds the agents and skills through the links.
