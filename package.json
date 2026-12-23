@@ -1,0 +1,9 @@
+{
+  "name": "agentic-harness",
+  "description": "Coding agents that ask before they act. This file is for the OpenCode plugin.",
+  "version": "0.0.0",
+  "private": true,
+  "main": "./hooks/opencode.mjs",
+  "repository": "github:chabrioche/generic-agentic-harness",
+  "license": "MIT AND Apache-2.0"
+}

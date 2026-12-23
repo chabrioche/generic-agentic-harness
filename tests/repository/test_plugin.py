@@ -1,10 +1,11 @@
-"""Tests of the Claude Code plugin: its manifests, and the text its hook adds to each session.
+"""Tests of the plugin: its manifests, and what it adds to each session in each tool.
 
 Run: python3 -m unittest discover -s tests/repository -v
 """
 
 import json
 import os
+import shutil
 import subprocess
 import unittest
 from pathlib import Path
@@ -35,6 +36,9 @@ class Plugin(unittest.TestCase):
         [entry] = self.marketplace["plugins"]
         self.assertEqual((entry["name"], entry["source"]), (self.plugin["name"], "./"))
 
+    def test_copilot_has_the_same_description(self):
+        self.assertEqual(load(".github/plugin/plugin.json"), {**self.plugin, "hooks": "./hooks/copilot.json"})
+
     def test_no_version(self):
         # Without a version, each commit is an update. A version would block updates until it changes.
         self.assertNotIn("version", self.plugin)
@@ -42,10 +46,12 @@ class Plugin(unittest.TestCase):
 
     def test_readme_commands(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        name = self.plugin["name"]
-        repository = self.plugin["repository"].removeprefix("https://github.com/")
+        name, marketplace, url = self.plugin["name"], self.marketplace["name"], self.plugin["repository"]
+        repository = url.removeprefix("https://github.com/")
         self.assertIn(f"claude plugin install {name} --marketplace {repository} --scope project", readme)
-        self.assertIn(f"claude plugin uninstall {name}@{self.marketplace['name']} --scope project", readme)
+        self.assertIn(f"copilot plugin marketplace add {repository}\n", readme)
+        self.assertIn(f"copilot plugin install {name}@{marketplace}\n", readme)
+        self.assertIn(f'"{load("package.json")["name"]}@git+{url}.git"', readme)
 
     def test_hook_adds_the_rules(self):
         output = self.hook_output()
@@ -57,6 +63,37 @@ class Plugin(unittest.TestCase):
         self.assertIn(f"Plugin folder: {ROOT}\n", output)
         for agent in (ROOT / "agents").glob("*.md"):
             self.assertIn(f"`{self.plugin['name']}:{agent.stem}`", output)
+
+    def test_copilot_gets_the_same_text_as_json(self):
+        [hook] = load("hooks/copilot.json")["hooks"]["sessionStart"]
+        done = subprocess.run(["bash", "-c", hook["bash"]], capture_output=True, text=True, encoding="utf-8",
+                              env={**os.environ, "COPILOT_PLUGIN_ROOT": str(ROOT)})
+        self.assertEqual((done.returncode, done.stderr), (0, ""))
+        self.assertEqual(json.loads(done.stdout), {"additionalContext": self.hook_output()})
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_opencode_gets_the_agents_the_skills_and_the_rules(self):
+        script = """
+            const plugin = await import(process.argv[1])
+            const config = { instructions: ["mine.md"], agent: { builder: { model: "mine" } } }
+            await (await plugin.AgenticHarness()).config(config)
+            console.log(JSON.stringify(config))
+        """
+        main = (ROOT / load("package.json")["main"]).as_uri()
+        done = subprocess.run(["node", "--input-type=module", "-e", script, main], capture_output=True, text=True,
+                              encoding="utf-8")
+        self.assertEqual((done.returncode, done.stderr), (0, ""))
+        config = json.loads(done.stdout)
+        self.assertEqual(config["instructions"], ["mine.md", str(ROOT / "AGENTS.md")])
+        self.assertEqual(config["skills"], {"paths": [str(ROOT / "skills")]})
+        self.assertEqual(config["subagent_depth"], 2)
+        self.assertEqual(set(config["agent"]), {agent.stem for agent in (ROOT / "agents").glob("*.md")})
+        self.assertEqual(config["agent"]["builder"]["model"], "mine")
+        for name, agent in config["agent"].items():
+            text = (ROOT / f"agents/{name}.md").read_text(encoding="utf-8")
+            self.assertIn(f"\ndescription: {agent['description']}\n", text)
+            self.assertTrue(text.endswith(agent["prompt"] + "\n"))
+            self.assertEqual(agent["mode"], "subagent")
 
 
 if __name__ == "__main__":

@@ -24,19 +24,28 @@ documents. Their authors are in the [credits](THIRD_PARTY_NOTICES.md).
 
 ## Install
 
-For Claude Code, run this command in your project folder, then start a new session:
+**Claude Code**, in your project folder:
 
 ```sh
 claude plugin install agentic-harness --marketplace chabrioche/generic-agentic-harness --scope project
 ```
 
-It changes only `.claude/settings.json` in your project. To remove the harness:
+**GitHub Copilot CLI**, for all your projects:
 
 ```sh
-claude plugin uninstall agentic-harness@chabrioche --scope project
+copilot plugin marketplace add chabrioche/generic-agentic-harness
+copilot plugin install agentic-harness@chabrioche
 ```
 
-See [updates, teams and limits](CONTRIBUTING.md#claude-code-plugin).
+**OpenCode**, in the `opencode.json` of your project:
+
+```json
+{ "plugin": ["agentic-harness@git+https://github.com/chabrioche/generic-agentic-harness.git"] }
+```
+
+**VS Code**: run `Chat: Install Plugin from Source` and enter the address of this repository.
+
+Then start a new session. See how to [update, remove and share it](CONTRIBUTING.md#plugin).
 
 ## License
 
