@@ -1,0 +1,11 @@
+{
+  "name": "chabrioche",
+  "description": "Coding agents that ask before they act.",
+  "owner": { "name": "chabrioche" },
+  "plugins": [
+    {
+      "name": "agentic-harness",
+      "source": "./"
+    }
+  ]
+}

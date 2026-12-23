@@ -19,6 +19,8 @@ The tree shows only the main files and folders.
 │   └── tools-for-documentation/   # Word, PowerPoint, Excel and PDF files
 ├── docs/                          # Specifications
 ├── tests/                         # Tests of the skills
+├── .claude-plugin/                # Claude Code plugin: its description
+├── hooks/                         # Claude Code plugin: gives AGENTS.md to each session
 ├── .claude/                       # Claude Code: links and settings
 ├── .opencode/                     # OpenCode: links and settings
 └── .github/                       # GitHub Copilot and VS Code: links
@@ -130,6 +132,28 @@ For example, it reports "reset state" in a diagram guide as an attack.
 With version 1.5.0, `tools-for-diagrams` and `tools-for-documentation` do not pass.
 This does not block a pull request.
 
+## Claude Code plugin
+
+This repository is also a Claude Code plugin. At the start of each session, a hook gives
+`hooks/preamble.md`, then `AGENTS.md`, to the default agent.
+
+For users:
+
+- You need Claude Code 2.1.292 or later.
+- To update: `claude plugin update agentic-harness@chabrioche --scope project`.
+- In a team, commit `.claude/settings.json`. Each person runs the install command once.
+- To keep the plugin for yourself, use `--scope local` instead of `--scope project`.
+- Do not use the plugin in a project that already has a copy of the harness, or in this
+  repository: the rules would load twice.
+- The plugin is not tested on Windows.
+
+For contributors:
+
+- Do not add a version: without one, each commit on `main` is an update.
+- Keep the text of the hook under 9,500 characters: Claude Code cuts a text over 10,000.
+- If you add an agent, add its name to `hooks/preamble.md`.
+- Check the plugin with `claude plugin validate .`.
+
 ## Nested subagents
 
 In a delivery loop, the Orchestrator calls the Builder and the Analyzer.
@@ -137,7 +161,7 @@ Your tool must allow an agent to call other agents:
 
 | Tool | What to do |
 | --- | --- |
-| Claude Code | Nothing: `.claude/settings.json` allows it. You must trust the folder. |
+| Claude Code | Nothing: it is allowed by default. |
 | OpenCode | Nothing: `.opencode/opencode.json` allows it. |
 | Copilot CLI | Nothing: it is allowed by default. |
 | VS Code / Copilot | Turn on `chat.subagents.allowInvocationsFromSubagents`. |

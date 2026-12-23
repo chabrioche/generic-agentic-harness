@@ -19,6 +19,22 @@ This harness keeps [the engineer in control](https://github.com/chabrioche/lets-
 
 See [how it works](docs/development/agents/specs/harness-flow.svg) in one diagram.
 
+## Install
+
+For Claude Code, run this command in your project folder, then start a new session:
+
+```sh
+claude plugin install agentic-harness --marketplace chabrioche/generic-agentic-harness --scope project
+```
+
+It changes only `.claude/settings.json` in your project. To remove the harness:
+
+```sh
+claude plugin uninstall agentic-harness@chabrioche --scope project
+```
+
+See [updates, teams and limits](CONTRIBUTING.md#claude-code-plugin).
+
 ## Skills
 
 | Skill | Use it for | Author |

@@ -38,6 +38,9 @@ round launches every call that can start, builds, reviews and fixes alike.
 Set the chosen model in every `builder` and `analyzer` call, always explicitly: a call with no model
 takes your own.
 
+Your tool may list the agents with a prefix, such as `<plugin>:builder`. Then call the `builder` and
+the `analyzer` by their full names, with the same prefix as yours.
+
 Agents do not see each other's work or your conversation: copy what they need into each call, in
 full.
 
