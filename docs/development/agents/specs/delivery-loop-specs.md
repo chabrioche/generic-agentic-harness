@@ -3,7 +3,7 @@
 Status: **approved** on 2026-12-22 by the user, then shortened; no rule changed.
 
 The detail is in `AGENTS.md` and `agents/*.md`. Ids (`DL-xx`) are never reused: missing numbers
-were removed, and the next is DL-61.
+were removed, and the next is DL-64.
 
 ## 1. Why
 
@@ -23,7 +23,7 @@ Non-goals:
 It fails, even if it works, when:
 
 - a one-line change costs as much as a feature;
-- a subagent is called without the user having chosen it;
+- a subagent other than the Helper is called without the user having chosen it;
 - the user is asked what they have already answered;
 - a review repeats the Builder's report instead of checking the files.
 
@@ -89,6 +89,17 @@ Details: `AGENTS.md`, "Direct work" and "Work without a plan".
 Details: `agents/orchestrator.md`; `agents/analyzer.md`, "Mode: review";
 `agents/builder.md`, "Mode: fix"; `AGENTS.md`, "Calling subagents".
 
+### Helper
+
+- **DL-61**: The Helper only keeps long outputs out of its caller's context. It changes nothing in
+  the workspace and judges nothing.
+- **DL-62**: Once the models are chosen, the Analyzer, the Builder and the default agent call it
+  without asking. Its calls are not in the numbers given to the user (DL-30).
+- **DL-63**: When the Helper cannot be called, its caller does the work. Nothing is blocked.
+
+Details: `agents/helper.md`; "Calling the helper" in `agents/analyzer.md` and `agents/builder.md`;
+`AGENTS.md`, "Models" and "Calling subagents".
+
 ### Files
 
 - **DL-40**: `AGENTS.md` stays short, because Claude Code also loads it in subagents.
@@ -102,9 +113,10 @@ Details: `agents/analyzer.md`, "Mode: plan"; `hooks/`.
 ## 5. Known limits
 
 - **DL-38**: Read-only is an instruction, not a lock. The agent files hold only `name` and
-  `description`, so the Analyzer and the Orchestrator inherit writing tools.
+  `description`, so the Analyzer, the Orchestrator and the Helper inherit
+  writing tools.
 - **DL-39**: Risk in OpenCode: v1 lets an agent with no `mode` be used as a subagent, but v2 says it
-  defaults to `primary`, which would block the three agents. Test before declaring v2 supported.
+  defaults to `primary`, which would block the four agents. Test before declaring v2 supported.
 - OpenCode: subagents call no other agent unless `subagent_depth` is raised, which
   `.opencode/opencode.json` does. A real nested loop is untested there.
 - OpenCode: nested calls follow the caller's permissions; model choice at launch is unconfirmed.
@@ -148,6 +160,9 @@ These runs must behave as described, first in Claude Code.
     request says "no plan", question 1 is skipped too.
 12. **Bigger than announced.** Without a plan, more files need changes. The agent stops, says
     what is already changed, and asks question 1 again.
+13. **Helper.** In a loop, the Builder has a test run with a long output. It calls the Helper with
+    the chosen model, gets a short result with the exit code, and opens the lines it relies on. No
+    question is asked.
 
 Recorded runs: scenarios 1 and 2 on 2026-12-22 (Claude Code in VS Code); DL-37 on 2026-12-21 (Claude
 Code cloud, with an earlier Orchestrator definition). None for the others.

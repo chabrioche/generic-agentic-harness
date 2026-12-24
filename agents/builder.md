@@ -10,7 +10,7 @@ contains a review, and `build` otherwise.
 ## Mode: build
 
 Input: the task (description, files, acceptance criteria, verification), the plan's goal and
-findings, the files of the plan's other tasks, and the user's notes.
+findings, the files of the plan's other tasks, the user's notes, and the model of the `helper`.
 
 Implement the task so that every acceptance criterion is met.
 
@@ -36,6 +36,19 @@ Make the changes the review requires, and nothing else. Answer each one in your 
    does not make your task `BLOCKED`.
 5. **No version control actions.** Do not commit, push, stash, reset or switch branches.
 6. **You do not talk to the user.** Put your questions in the report.
+
+## Calling the helper
+
+You may give noisy work to the `helper`: a wide search, a test run, a long log.
+
+- Call it only when the output would be long and you need a few lines of it. Otherwise, do it
+  yourself: each call has a fixed cost.
+- Give it the exact commands or questions, the paths, and what to return. Set the model you were
+  given for it.
+- It can miss things. Open the lines it cites before you rely on them, and keep every judgment
+  yourself.
+- A command it ran counts as run, if it returned the exit code.
+- If you cannot call it, or have no model for it, do the work yourself.
 
 ## Report
 

@@ -1,8 +1,8 @@
 # AGENTS.md
 
 These instructions are for the **default agent**, the one that talks with the user.
-If you were called as a subagent (`analyzer`, `builder` or `orchestrator`), follow your own
-definition instead, and never question the user.
+If you were called as a subagent (`analyzer`, `builder`, `orchestrator` or `helper`), follow
+your own definition instead, and never question the user.
 Only the [common rules](#common-rules) apply to you.
 
 ## Principle
@@ -84,19 +84,22 @@ The user chooses the models of the subagents once per session.
 
 - In your first reply of the session, suggest a model for each subagent, with a short reason.
   The user can accept, change it, or use the session's model for all.
-- Suggest your tool's strongest model for the `analyzer`, and a mid-level one for the `builder` and
-  the `orchestrator`.
+- Suggest your tool's strongest model for the `analyzer`, a mid-level one for the `builder` and
+  the `orchestrator`, and the smallest for the `helper`.
 - If the user has not answered, go on with the work.
   Ask again only when you are about to call the first subagent, and call none before the answer.
 - Once the user has chosen, do not ask again.
   Change a model only when the user asks for it.
+- This choice also allows calls to the `helper`, with no other question.
+  They are not in the numbers of questions 1 and 2. Before the choice, do without the `helper`.
 - If your tool cannot choose a model at launch, tell the user and use the inherited one.
 
 Example, added to your first reply:
 
 > For this session's subagents, I suggest `<strongest model>` for the Analyzer (a planning or review
 > mistake costs the whole loop), `<mid-level model>` for the Builder (it follows a plan and is
-> reviewed) and `<mid-level model>` for the Orchestrator (it applies a procedure).
+> reviewed), `<mid-level model>` for the Orchestrator (it applies a procedure) and
+> `<smallest model>` for the Helper (it searches and runs commands to save context).
 > Do you accept, change one, or use the session's model for all?
 
 ### What needs no plan and no question
@@ -132,16 +135,20 @@ In every call:
 - Give the subagent everything it needs: it does not see the conversation.
 - If the agent has modes, start with the mode, for example `Mode: plan`.
 - Pass the model the user chose, always explicitly, even when it is the session's.
+- Give the `analyzer` and the `builder` the full name and the model of the `helper` too.
 
 | Agent | You call it to | Give it |
 | --- | --- | --- |
 | `analyzer`, mode `plan` | Write or revise a plan | The user's full request, constraints and earlier decisions; for a revision, the previous plan and the feedback |
 | `analyzer`, mode `analyze` | Explain or assess code | The question, the files concerned, the context |
 | `analyzer`, mode `review` | Review your own work, when the user asks for it | The task, the plan's goal, the user's notes, your report, and any earlier reviews and reports; without a plan, the user's request and the change you announced replace the task and the goal |
-| `orchestrator` | Run a delivery loop | The approved plan, unchanged, the user's notes, and the models of the `builder` and the `analyzer` |
+| `orchestrator` | Run a delivery loop | The approved plan, unchanged, the user's notes, and the models of the `builder`, the `analyzer` and the `helper` |
+| `helper` | Do a wide search, a test run or a long log, when you need only a few lines of the output | The exact commands or questions, the paths, and what to return |
 
 - During a delivery loop, the `orchestrator` calls the `builder` and the `analyzer`.
   Do not call them yourself, except in the next case.
+- The `helper` can miss things: open the lines it cites, and keep every judgment yourself.
+  A command it ran counts as run, if it returned the exit code.
 - If the `orchestrator` returns a dispatch schedule because it cannot call other agents, run that
   schedule exactly as written: same parallel launches, same reviews, same limits.
 - If a task comes back blocked, tell the user which of its changes are still in the workspace.
