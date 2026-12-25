@@ -3,6 +3,6 @@
   "description": "Coding agents that ask before they act: you choose who plans and who does the work.",
   "author": { "name": "chabrioche" },
   "repository": "https://github.com/chabrioche/generic-agentic-harness",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "hooks": "./hooks/copilot.json"
 }

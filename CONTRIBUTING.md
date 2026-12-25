@@ -10,7 +10,7 @@ The tree shows only the main files and folders.
 ├── CLAUDE.md -> AGENTS.md         # Link: Claude Code reads this name
 ├── README.md                      # Presentation of the project
 ├── CONTRIBUTING.md                # This file
-├── LICENSE                        # MIT license
+├── LICENSE                        # Apache 2.0 license
 ├── agents/                        # The agents: one file per agent
 ├── skills/                        # The skills: one folder per skill
 │   └── methods-for-memory/        # Keeps knowledge between sessions

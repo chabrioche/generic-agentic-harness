@@ -5,7 +5,7 @@
 **Coding agents that ask before they act.**
 
 [![CI](https://img.shields.io/github/actions/workflow/status/chabrioche/generic-agentic-harness/ci.yml?branch=main&style=flat-square&label=CI&labelColor=24292f)](https://github.com/chabrioche/generic-agentic-harness/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-0969da?style=flat-square&labelColor=24292f)](LICENSE)
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache_2.0-0969da?style=flat-square&labelColor=24292f)](LICENSE)
 ![Works with Claude Code, OpenCode and GitHub Copilot](https://img.shields.io/badge/works_with-Claude_Code_%7C_OpenCode_%7C_GitHub_Copilot-0969da?style=flat-square&labelColor=24292f)
 
 </div>
@@ -48,4 +48,4 @@ Then start a new session. See how to [update, remove and share it](CONTRIBUTING.
 
 ## License
 
-[MIT](LICENSE). See [how to contribute](CONTRIBUTING.md).
+[Apache 2.0](LICENSE). See [how to contribute](CONTRIBUTING.md).
