@@ -19,8 +19,7 @@ This harness keeps [the engineer in control](https://github.com/chabrioche/lets-
 
 See [how it works](docs/development/agents/specs/harness-flow.svg) in one diagram.
 
-It also comes with [three skills](skills), for memory between sessions, technical diagrams and office
-documents. Their authors are in the [credits](THIRD_PARTY_NOTICES.md).
+It also comes with [a skill](skills/methods-for-memory) that keeps memory between sessions.
 
 ## Install
 
@@ -49,5 +48,4 @@ Then start a new session. See how to [update, remove and share it](CONTRIBUTING.
 
 ## License
 
-[MIT](LICENSE), except `tools-for-documentation` (Apache 2.0). See the
-[credits](THIRD_PARTY_NOTICES.md) and [how to contribute](CONTRIBUTING.md).
+[MIT](LICENSE). See [how to contribute](CONTRIBUTING.md).
