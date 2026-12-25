@@ -10,15 +10,12 @@ The tree shows only the main files and folders.
 ├── CLAUDE.md -> AGENTS.md         # Link: Claude Code reads this name
 ├── README.md                      # Presentation of the project
 ├── CONTRIBUTING.md                # This file
-├── LICENSE                        # MIT license
-├── THIRD_PARTY_NOTICES.md         # Credits for the work of other people
+├── LICENSE                        # Apache 2.0 license
 ├── agents/                        # The agents: one file per agent
 ├── skills/                        # The skills: one folder per skill
-│   ├── methods-for-memory/        # Keeps knowledge between sessions
-│   ├── tools-for-diagrams/        # Draws technical diagrams
-│   └── tools-for-documentation/   # Word, PowerPoint, Excel and PDF files
+│   └── methods-for-memory/        # Keeps knowledge between sessions
 ├── docs/                          # Specifications
-├── tests/                         # Tests of the skills
+├── tests/                         # Tests of the plugin
 ├── .claude-plugin/                # Plugin: description for Claude Code
 ├── package.json                   # Plugin: description for OpenCode
 ├── hooks/                         # Plugin: gives AGENTS.md to each session
@@ -76,23 +73,13 @@ Instructions of the skill.
 
 ### License and author
 
-- Add a `LICENSE.txt` file to the skill.
-- Add the author of the skill to `THIRD_PARTY_NOTICES.md`: a `## <skill-name>` title, then a line that
-  starts with `Author:`.
+- Add a `LICENSE.txt` file to the skill, with the name of the author.
 - Copy content from other people only if its license allows it.
-  Then add a credit in two files: `THIRD_PARTY_LICENSES.md` in the skill, and
-  `THIRD_PARTY_NOTICES.md` at the root.
+  Then add a credit in a `THIRD_PARTY_LICENSES.md` file in the skill.
 
 ## Tests
 
-Run the tests of a skill after you change it:
-
-```sh
-python3 -m unittest discover -s tests/tools-for-documentation -v
-python3 -m unittest discover -s tests/tools-for-diagrams -v
-```
-
-Run the other tests after you change another file:
+Run the tests after you change a file:
 
 ```sh
 python3 -m unittest discover -s tests/repository -v
@@ -103,7 +90,7 @@ If a program is missing on your computer, the tests that need it are skipped.
 
 ### Tests on GitHub
 
-GitHub runs all these tests on each pull request. No test of a skill can be skipped there.
+GitHub runs these tests on each pull request.
 
 ### Optional: SkillEvaluator
 
@@ -120,9 +107,7 @@ skillevaluator validate skills/<skill-name> --tiers 1 --no-llm
 The tool writes its reports in a `reports/` folder. Do not commit this folder.
 
 Read the results with care, because some alerts are wrong.
-For example, it reports "reset state" in a diagram guide as an attack.
-With version 1.5.0, `tools-for-diagrams` and `tools-for-documentation` do not pass.
-This does not block a pull request.
+They do not block a pull request.
 
 ## Plugin
 

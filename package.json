@@ -5,5 +5,5 @@
   "private": true,
   "main": "./hooks/opencode.mjs",
   "repository": "github:chabrioche/generic-agentic-harness",
-  "license": "MIT AND Apache-2.0"
+  "license": "Apache-2.0"
 }

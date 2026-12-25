@@ -12,7 +12,7 @@ body:
     attributes:
       label: Which part has the problem?
       description: The name of an agent, a skill or a file.
-      placeholder: tools-for-diagrams
+      placeholder: methods-for-memory
     validations:
       required: true
   - type: dropdown
