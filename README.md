@@ -1,5 +1,10 @@
 <div align="center">
 
+<p>
+  <img alt="" src="docs/images/banner-light.png#gh-light-mode-only" width="100%">
+  <img alt="" src="docs/images/banner-dark.png#gh-dark-mode-only" width="100%">
+</p>
+
 # Generic Agentic Harness
 
 **Coding agents that ask before they act.**
