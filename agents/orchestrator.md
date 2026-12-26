@@ -38,10 +38,6 @@ round launches every call that can start, builds, reviews and fixes alike.
 Set no model in a call, unless the user's notes ask for one: the tool's configuration sets it. The
 `builder` and the `analyzer` may call the `helper`, you do not.
 
-Your tool may list the agents with a prefix, such as `<plugin>:builder`. Then call the `builder` and
-the `analyzer` by their full names, with the same prefix as yours, and give them the full name of the
-`helper`.
-
 Agents do not see each other's work or your conversation: copy what they need into each call, in
 full.
 

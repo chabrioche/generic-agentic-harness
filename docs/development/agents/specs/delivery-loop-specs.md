@@ -102,11 +102,10 @@ Details: `agents/helper.md`; "Calling the helper" in `agents/analyzer.md` and `a
 
 ### Files
 
-- **DL-40**: `AGENTS.md` stays short, because Claude Code also loads it in subagents.
+- **DL-40**: `AGENTS.md` stays short, because it is loaded in every session.
 - **DL-41**: The plan format exists only in `agents/analyzer.md`.
-- **DL-60**: The plugin gives `AGENTS.md` to every session: through a hook in Claude Code and Copilot,
-  through the configuration in OpenCode. It adds only what depends on the installation: the plugin's
-  folder and the names of the agents.
+- **DL-60**: The plugin gives `AGENTS.md`, the agents and the skills to every session, through the
+  configuration of OpenCode.
 
 Details: `agents/analyzer.md`, "Mode: plan"; `hooks/`.
 
@@ -120,21 +119,16 @@ Details: `agents/analyzer.md`, "Mode: plan"; `hooks/`.
 - OpenCode: a subagent calls no other agent beyond `subagent_depth`, which `.opencode/opencode.json`
   raises: at the top level for v1, in `experimental` for v2. A real nested loop is untested there.
 - OpenCode: nested calls follow the caller's permissions.
-- VS Code: a chosen model must stay within the main model's cost tier.
-- Plugin: no recorded run with a real model, in VS Code or on Windows.
+- Plugin: no recorded run with a real model, and none on Windows.
 - Q1, open: should agent files stay limited to `name` and `description`? Tool-specific fields could
   lift DL-38 and DL-39, at the price of one version per tool.
 
-Sources: [Claude Code](https://code.claude.com/docs/en/sub-agents.md),
-[Claude Code cloud settings](https://code.claude.com/docs/en/settings#settings-in-cloud-sessions),
-[VS Code](https://code.visualstudio.com/docs/agents/run/subagents),
-[VS Code subagent models](https://code.visualstudio.com/docs/agents/subagents),
-[OpenCode v1](https://opencode.ai/v1/docs/agents.md),
+Sources: [OpenCode v1](https://opencode.ai/v1/docs/agents.md),
 [OpenCode v2](https://opencode.ai/v2/docs/agents/).
 
 ## 6. Acceptance scenarios
 
-These runs must behave as described, first in Claude Code.
+These runs must behave as described in OpenCode.
 
 1. **Small change, all direct.** The default agent writes the plan and carries it out. Both
    questions are asked, without a recommendation. No subagent.
@@ -163,5 +157,4 @@ These runs must behave as described, first in Claude Code.
 13. **Helper.** In a loop, the Builder has a test run with a long output. It calls the Helper,
     gets a short result with the exit code, and opens the lines it relies on. No question is asked.
 
-Recorded runs: scenarios 1 and 2 on 2026-12-22 (Claude Code in VS Code); DL-37 on 2026-12-21 (Claude
-Code cloud, with an earlier Orchestrator definition). None for the others.
+Recorded runs: none in OpenCode yet.

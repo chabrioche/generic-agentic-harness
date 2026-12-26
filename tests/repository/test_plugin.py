@@ -1,18 +1,15 @@
-"""Tests of the plugin: its manifests, and what it adds to each session in each tool.
+"""Tests of the OpenCode plugin: its description, and what it adds to each session.
 
 Run: python3 -m unittest discover -s tests/repository -v
 """
 
 import json
-import os
 import shutil
 import subprocess
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-# Claude Code keeps only a preview of a longer output. Its limit is 10,000: the rest is for a longer path.
-MAX_CHARACTERS = 9500
 # The Orchestrator calls the Builder and the Analyzer, which call the Helper.
 LEVELS = 3
 
@@ -22,59 +19,13 @@ def load(path):
 
 
 class Plugin(unittest.TestCase):
-    def setUp(self):
-        self.plugin = load(".claude-plugin/plugin.json")
-        self.marketplace = load(".claude-plugin/marketplace.json")
-
-    def hook_output(self):
-        [group] = load("hooks/hooks.json")["hooks"]["SessionStart"]
-        [hook] = group["hooks"]
-        done = subprocess.run(["sh", "-c", hook["command"]], capture_output=True, text=True, encoding="utf-8",
-                              env={**os.environ, "CLAUDE_PLUGIN_ROOT": str(ROOT)})
-        self.assertEqual((done.returncode, done.stderr), (0, ""))
-        return done.stdout
-
-    def test_marketplace_serves_this_plugin(self):
-        [entry] = self.marketplace["plugins"]
-        self.assertEqual((entry["name"], entry["source"]), (self.plugin["name"], "./"))
-
-    def test_copilot_has_the_same_description(self):
-        self.assertEqual(load(".github/plugin/plugin.json"), {**self.plugin, "hooks": "./hooks/copilot.json"})
-
-    def test_no_version(self):
-        # Without a version, each commit is an update. A version would block updates until it changes.
-        self.assertNotIn("version", self.plugin)
-        self.assertNotIn("version", self.marketplace["plugins"][0])
-
-    def test_readme_commands(self):
+    def test_readme_installs_this_plugin(self):
+        package = load("package.json")
+        repository = package["repository"].removeprefix("github:")
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        name, marketplace, url = self.plugin["name"], self.marketplace["name"], self.plugin["repository"]
-        repository = url.removeprefix("https://github.com/")
-        self.assertIn(f"claude plugin install {name} --marketplace {repository} --scope project", readme)
-        self.assertIn(f"copilot plugin marketplace add {repository}\n", readme)
-        self.assertIn(f"copilot plugin install {name}@{marketplace}\n", readme)
-        self.assertIn(f'"{load("package.json")["name"]}@git+{url}.git"', readme)
-
-    def test_hook_adds_the_rules(self):
-        output = self.hook_output()
-        self.assertIn((ROOT / "AGENTS.md").read_text(encoding="utf-8"), output)
-        self.assertLessEqual(len(output), MAX_CHARACTERS)
-
-    def test_hook_gives_the_folder_and_the_agent_names(self):
-        output = self.hook_output()
-        self.assertIn(f"Plugin folder: {ROOT}\n", output)
-        for agent in (ROOT / "agents").glob("*.md"):
-            self.assertIn(f"`{self.plugin['name']}:{agent.stem}`", output)
-
-    def test_copilot_gets_the_same_text_as_json(self):
-        [hook] = load("hooks/copilot.json")["hooks"]["sessionStart"]
-        done = subprocess.run(["bash", "-c", hook["bash"]], capture_output=True, text=True, encoding="utf-8",
-                              env={**os.environ, "COPILOT_PLUGIN_ROOT": str(ROOT)})
-        self.assertEqual((done.returncode, done.stderr), (0, ""))
-        self.assertEqual(json.loads(done.stdout), {"additionalContext": self.hook_output()})
+        self.assertIn(f'"{package["name"]}@git+https://github.com/{repository}.git"', readme)
 
     def test_settings_allow_every_level_of_agents(self):
-        self.assertEqual(load(".claude/settings.json")["env"]["CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH"], str(LEVELS))
         opencode = load(".opencode/opencode.json")
         # OpenCode v1 reads the first setting, v2 the second.
         self.assertEqual(opencode["subagent_depth"], LEVELS)

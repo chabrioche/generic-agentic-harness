@@ -15,16 +15,11 @@ body:
       placeholder: methods-for-memory
     validations:
       required: true
-  - type: dropdown
-    id: tool
+  - type: input
+    id: version
     attributes:
-      label: Which tool do you use?
-      options:
-        - Claude Code
-        - OpenCode
-        - Copilot CLI
-        - VS Code / GitHub Copilot
-        - Other
+      label: Which version of OpenCode do you use?
+      description: Run `opencode --version`.
     validations:
       required: true
   - type: input
