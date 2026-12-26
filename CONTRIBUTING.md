@@ -39,12 +39,23 @@ An agent is one file: `agents/<agent-name>.md`.
 ---
 name: agent-name
 description: What the agent does and when to use it.
+permission:
+  {
+    "edit": "deny",
+    "bash": { "git push *": "deny" }
+  }
 ---
 
 Instructions of the agent.
 ```
 
-- Use only `name` and `description` in the header. Other fields do not work in every tool.
+- Use only `name`, `description` and `permission` in the header.
+- `permission` denies the tools that the role never needs. Do not list the tools that are allowed.
+  - Write it as JSON, because the plugin reads it too.
+  - Use the names of OpenCode 1: `edit`, `bash`, `task`, `question`. OpenCode 2 reads them too, but
+    OpenCode 1 does not start with the names of OpenCode 2.
+  - The last rule that matches wins: put `"*"` first, then the exceptions.
+  - Do not write `"bash": "allow"`. It would replace a user's choice to be asked before each command.
 - `name` is the file name without `.md`.
 - Do not write a model in the file. Set it in `.opencode/opencode.json`.
 
@@ -113,6 +124,8 @@ the agents, the skills and `AGENTS.md` to each session.
 - **Update**: OpenCode 2 does it alone. In OpenCode 1, delete its folder in `~/.cache/opencode/packages`,
   then start again.
 - **Remove**: remove the line from `opencode.json`.
+- **Permissions**: the user's own settings win over those of the agents. In OpenCode 2, this includes the
+  permissions that the user sets for all agents: a global `edit` rule replaces the one of the Analyzer.
 - Do not use the plugin in a project that already has a copy of the harness, or in this
   repository: the rules would load twice.
 - The plugin is not tested on Windows. OpenCode 2 calls its `setup` function, and OpenCode 1 calls `server`.
