@@ -7,11 +7,17 @@ import json
 import shutil
 import subprocess
 import unittest
+from fnmatch import fnmatchcase
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 # The Orchestrator calls the Builder and the Analyzer, which call the Helper.
 LEVELS = 3
+
+
+# The subagents that each one may call.
+CALLS = {"analyzer": {"helper"}, "builder": {"helper"}, "orchestrator": {"analyzer", "builder"}, "helper": set()}
+GIT = ("commit", "push", "stash", "reset", "restore", "checkout", "switch")
 
 
 def load(path):
@@ -39,6 +45,19 @@ class Plugin(unittest.TestCase):
             self.assertEqual(agent["mode"], "subagent")
             self.assertIn("model", agent)
 
+    def check_permissions(self, name, rules, shell, subagent):
+        """Checks the rules of an agent, as (tool, pattern, effect). The last one that matches wins."""
+        def effect(tool, text):
+            return [found for key, pattern, found in rules if key == tool and fnmatchcase(text, pattern)][-1:]
+        self.assertEqual(effect("edit", "a.py"), [] if name == "builder" else ["deny"])
+        self.assertEqual(effect("question", "*"), ["deny"])
+        for other in (*CALLS, "general"):
+            self.assertEqual(effect(subagent, other), ["allow" if other in CALLS[name] else "deny"], (name, other))
+        for command in GIT:
+            self.assertEqual(effect(shell, f"git {command} x"), ["deny"])
+        for command in ("git diff", "git log --oneline", "npm test"):
+            self.assertEqual(effect(shell, command), [], "a rule would replace the user's own choice")
+
     def run_plugin(self, script):
         script = "const plugin = (await import(process.argv[1])).default\n" + script
         main = (ROOT / load("package.json")["exports"]["."]).as_uri()
@@ -50,7 +69,10 @@ class Plugin(unittest.TestCase):
     @unittest.skipUnless(shutil.which("node"), "needs Node.js")
     def test_opencode_1_gets_the_agents_the_skills_and_the_rules(self):
         config = self.run_plugin("""
-            const config = { instructions: ["mine.md"], agent: { builder: { model: "mine" } } }
+            const config = {
+              instructions: ["mine.md"],
+              agent: { builder: { model: "mine", permission: { webfetch: "ask" } }, helper: { permission: { edit: "ask" } } },
+            }
             await (await plugin.server()).config(config)
             console.log(JSON.stringify(config))
         """)
@@ -64,11 +86,19 @@ class Plugin(unittest.TestCase):
             self.assertIn(f"\ndescription: {agent['description']}\n", text)
             self.assertTrue(text.endswith(agent["prompt"] + "\n"))
             self.assertEqual(agent["mode"], "subagent")
+        self.assertEqual(config["agent"]["builder"]["permission"].pop("webfetch"), "ask")
+        self.assertEqual(config["agent"]["helper"]["permission"]["edit"], "ask")
+        config["agent"]["helper"]["permission"]["edit"] = "deny"
+        for name, agent in config["agent"].items():
+            rules = [(tool, pattern, effect) for tool, value in agent["permission"].items()
+                     for pattern, effect in (value.items() if isinstance(value, dict) else [("*", value)])]
+            self.check_permissions(name, rules, "bash", "task")
 
     @unittest.skipUnless(shutil.which("node"), "needs Node.js")
     def test_opencode_2_gets_the_agents_the_skills_and_the_rules(self):
         result = self.run_plugin("""
-            const agents = { builder: { mode: "primary", model: "mine", description: "mine" } }
+            const base = { action: "*", resource: "*", effect: "allow" }
+            const agents = { builder: { mode: "primary", model: "mine", description: "mine", permissions: [base] } }
             const skills = {}
             const event = { system: [] }
             await plugin.setup({
@@ -83,6 +113,9 @@ class Plugin(unittest.TestCase):
         for name, agent in result["agents"].items():
             self.assertEqual(agent["mode"], "subagent")
             self.assertTrue((ROOT / f"agents/{name}.md").read_text(encoding="utf-8").endswith(agent["system"] + "\n"))
+            rules = [(rule["action"], rule["resource"], rule["effect"]) for rule in agent["permissions"]]
+            self.check_permissions(name, rules, "shell", "subagent")
+        self.assertEqual(result["agents"]["builder"]["permissions"][0], {"action": "*", "resource": "*", "effect": "allow"})
         self.assertEqual(result["agents"]["builder"]["model"], "mine")
         self.assertEqual(result["agents"]["builder"]["description"], "mine")
         self.assertNotIn("model", result["agents"]["analyzer"])

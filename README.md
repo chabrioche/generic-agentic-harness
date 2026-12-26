@@ -56,6 +56,9 @@ This harness is a team of agents for Mistral models. It gives them a method:
   </tr>
 </table>
 
+OpenCode enforces the main limits: an agent that only reads has no tool to edit files, and no subagent can
+commit, push or call an agent outside its role. They keep the other tools, such as commands to run the tests.
+
 See [how they work together](docs/development/agents/specs/harness-flow.svg) in one diagram.
 
 ## The skills
