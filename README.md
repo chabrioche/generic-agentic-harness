@@ -108,8 +108,8 @@ is kept when the results show that it helps.
 | **Test first**: a check fails, then the work makes it pass | 5 | – | – | – |
 | **All** | **39** | – | – | – |
 
-n/a: these scenarios only make sense with the harness. The
-[test plan](https://github.com/chabrioche/harness-workbench/blob/main/docs/harness/test-plan.md) describes the scenarios.
+n/a: these scenarios only make sense with the harness.
+Read [all the scenarios](https://github.com/chabrioche/harness-workbench/tree/main/inputs/scenarios) in the workbench.
 
 ## Install
 
