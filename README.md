@@ -71,11 +71,24 @@ A skill is a method that an agent loads when it needs it.
   </tr>
   <tr>
     <td><img alt="" src="docs/images/skill-memory.svg" width="80"></td>
-    <td><a href="skills/methods-for-memory"><b>methods-for-memory</b></a></td>
+    <td><a href="skills/project-memory"><b>project-memory</b></a></td>
     <td>Keeps the plan, the decisions and what was learned in small Markdown files, so that a new session does not start from nothing.</td>
     <td>Proposes what to keep: you decide. Never keeps a secret.</td>
   </tr>
+  <tr>
+    <td><img alt="" src="docs/images/skill-tdd.svg" width="80"></td>
+    <td><a href="skills/test-driven-development"><b>test-driven-development</b></a></td>
+    <td>Writes a check first, sees it fail, then does the work until it passes. For code, and for anything that can be checked.</td>
+    <td>Never weakens a check to make it pass. Not used when the behavior stays the same.</td>
+  </tr>
 </table>
+
+## Tested in a workbench
+
+This harness is developed and tested in [Harness Workbench](https://github.com/chabrioche/harness-workbench).
+An agent can do well once, and get the same request wrong the next day. So the workbench runs each request
+several times on a Mistral model, and another model grades every run. A change to an agent or a skill
+is kept when the results show that it helps.
 
 ## Install
 
