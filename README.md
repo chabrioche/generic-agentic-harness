@@ -100,13 +100,13 @@ is kept when the results show that it helps.
      harness-card.md for each group of scenarios. Write successes as "9 of 12", never a rate alone.
      Then replace "No run yet" with the date, the version of the harness, the models and the runs per scenario. -->
 
-| What is tested | Scenarios | Successes | Without the harness | Tokens per run |
-| --- | :---: | :---: | :---: | :---: |
-| **Your choices**: it asks, waits and follows your answer | 10 | – | – | – |
-| **The team**: the agents plan, build and review together | 7 | – | n/a | – |
-| **The memory**: it keeps what lasts, and leaves out the noise | 17 | – | – | – |
-| **Test first**: a check fails, then the work makes it pass | 5 | – | – | – |
-| **All** | **39** | – | – | – |
+| What is tested | Scenarios | Successes | Without the harness |
+| --- | :---: | :---: | :---: |
+| User control | 10 | – | – |
+| Teamwork | 7 | – | n/a |
+| Project memory | 17 | – | – |
+| Test-driven development | 5 | – | – |
+| **All** | **39** | – | – |
 
 n/a: these scenarios only make sense with the harness.
 Read [all the scenarios](https://github.com/chabrioche/harness-workbench/tree/main/inputs/scenarios) in the workbench.
