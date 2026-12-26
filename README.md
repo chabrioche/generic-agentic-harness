@@ -57,17 +57,42 @@ This harness is a team of agents for Mistral models. It gives them a method:
 </table>
 
 See [how they work together](docs/development/agents/specs/harness-flow.svg) in one diagram.
-[A skill](skills/methods-for-memory) also keeps memory between sessions.
+
+## The skills
+
+A skill is a method that an agent loads when it needs it.
+
+<table>
+  <tr>
+    <th></th>
+    <th align="left">Skill</th>
+    <th align="left">What it does</th>
+    <th align="left">Its limits</th>
+  </tr>
+  <tr>
+    <td><img alt="" src="docs/images/skill-memory.svg" width="80"></td>
+    <td><a href="skills/methods-for-memory"><b>methods-for-memory</b></a></td>
+    <td>Keeps the plan, the decisions and what was learned in small Markdown files, so that a new session does not start from nothing.</td>
+    <td>Proposes what to keep: you decide. Never keeps a secret.</td>
+  </tr>
+</table>
 
 ## Install
 
-In the `opencode.json` of your project:
+In the `opencode.json` of your project, with OpenCode 2:
+
+```json
+{
+  "plugins": ["github:chabrioche/harness-for-mistral-5#main"],
+  "experimental": { "subagent_depth": 3 }
+}
+```
+
+With OpenCode 1:
 
 ```json
 { "plugin": ["agentic-harness@git+https://github.com/chabrioche/harness-for-mistral-5.git"] }
 ```
-
-The plugin works with OpenCode 1. It does not load in OpenCode 2 yet.
 
 Then start a new session. See how to [update and remove it](CONTRIBUTING.md#plugin).
 
