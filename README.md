@@ -1,30 +1,59 @@
-<div align="center">
+<h1><img alt="Agentic Harness for Mistral 5" src="docs/images/hero.svg" width="100%"></h1>
 
-<p>
-  <img alt="" src="docs/images/banner-light.png#gh-light-mode-only" width="100%">
-  <img alt="" src="docs/images/banner-dark.png#gh-dark-mode-only" width="100%">
-</p>
+**Small models need a good method.**
 
-# Generic Agentic Harness
+A small model can get lost when one conversation has to understand, plan, code and check.
+This harness is a team of agents for Mistral models. It gives them a method:
 
-**Coding agents that ask before they act.**
+- **One role each.** An agent gets one narrow job, and only what it needs to do it.
+- **A plan first.** The work is cut into small tasks that can each be checked.
+- **A second look.** Another agent can review every build and every fix.
 
-[![CI](https://img.shields.io/github/actions/workflow/status/chabrioche/generic-agentic-harness/ci.yml?branch=main&style=flat-square&label=CI&labelColor=24292f)](https://github.com/chabrioche/generic-agentic-harness/actions/workflows/ci.yml)
-[![License: Apache 2.0](https://img.shields.io/badge/license-Apache_2.0-0969da?style=flat-square&labelColor=24292f)](LICENSE)
-![Works with Claude Code, OpenCode and GitHub Copilot](https://img.shields.io/badge/works_with-Claude_Code_%7C_OpenCode_%7C_GitHub_Copilot-0969da?style=flat-square&labelColor=24292f)
+[You stay in control](https://github.com/chabrioche/lets-talk-about-engineering-stuff/discussions/2): you choose if you want a plan, who writes it and who carries it out.
 
-</div>
+## The team
 
-Coding agents are fast, and it is easy to approve choices you did not really think about.
-This harness keeps [the engineer in control](https://github.com/chabrioche/lets-talk-about-engineering-stuff/discussions/2):
+<table>
+  <tr>
+    <th></th>
+    <th align="left">Agent</th>
+    <th align="left">What it does</th>
+    <th align="left">Its limits</th>
+  </tr>
+  <tr>
+    <td><img alt="" src="docs/images/agent-main.svg" width="80"></td>
+    <td><b>Main agent</b></td>
+    <td>Talks with you. Asks who writes the plan and who does the work, and can do both itself.</td>
+    <td>Changes no file before you answer.</td>
+  </tr>
+  <tr>
+    <td><img alt="" src="docs/images/agent-analyzer.svg" width="80"></td>
+    <td><b>Analyzer</b></td>
+    <td>Explains code, writes the plan of a change, and reviews the work of the others.</td>
+    <td>Only reads: it never changes a file.</td>
+  </tr>
+  <tr>
+    <td><img alt="" src="docs/images/agent-builder.svg" width="80"></td>
+    <td><b>Builder</b></td>
+    <td>Carries out one task of the plan, runs its checks, and fixes what the review found.</td>
+    <td>Changes only the files of its task.</td>
+  </tr>
+  <tr>
+    <td><img alt="" src="docs/images/agent-orchestrator.svg" width="80"></td>
+    <td><b>Orchestrator</b></td>
+    <td>Gives each task to a Builder and has every build and every fix reviewed by an Analyzer.</td>
+    <td>Writes no code. Stops a task after two failed fixes.</td>
+  </tr>
+  <tr>
+    <td><img alt="" src="docs/images/agent-helper.svg" width="80"></td>
+    <td><b>Helper</b></td>
+    <td>Searches the code, runs the tests and reads long logs, then returns the few lines that matter.</td>
+    <td>Edits nothing and judges nothing.</td>
+  </tr>
+</table>
 
-- **You decide** who writes the plan and who does the work, before any file changes.
-- **You see the cost** of each option, in agent calls.
-- **You get a real review** if you want one: another agent checks every build and every fix.
-
-See [how it works](docs/development/agents/specs/harness-flow.svg) in one diagram.
-
-It also comes with [a skill](skills/methods-for-memory) that keeps memory between sessions.
+See [how they work together](docs/development/agents/specs/harness-flow.svg) in one diagram.
+[A skill](skills/methods-for-memory) also keeps memory between sessions.
 
 ## Install
 
@@ -54,3 +83,7 @@ Then start a new session. See how to [update, remove and share it](CONTRIBUTING.
 ## License
 
 [Apache 2.0](LICENSE). See [how to contribute](CONTRIBUTING.md).
+
+This is a personal project. It is not made or endorsed by Mistral AI.
+
+<p><img alt="" src="docs/images/footer.svg" width="100%"></p>
