@@ -77,6 +77,13 @@ A skill is a method that an agent loads when it needs it.
   </tr>
 </table>
 
+## Tested in a workbench
+
+This harness is developed and tested in [Harness Workbench](https://github.com/chabrioche/harness-workbench).
+An agent can do well once, and get the same request wrong the next day. So the workbench runs each request
+several times on a Mistral model, and another model grades every run. A change to an agent or a skill
+is kept when the results show that it helps.
+
 ## Install
 
 In the `opencode.json` of your project, with OpenCode 2:
