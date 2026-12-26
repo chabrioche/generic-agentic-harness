@@ -92,6 +92,25 @@ An agent can do well once, and get the same request wrong the next day. So the w
 several times on a Mistral model, and another model grades every run. A change to an agent or a skill
 is kept when the results show that it helps.
 
+### Results
+
+**No run yet.** This table is ready for the first results.
+
+<!-- To fill it in: run `./hwb run --baseline` then `./hwb card` in Harness Workbench, and add up the lines of
+     harness-card.md for each group of scenarios. Write successes as "9 of 12", never a rate alone.
+     Then replace "No run yet" with the date, the version of the harness, the models and the runs per scenario. -->
+
+| What is tested | Scenarios | Successes | Without the harness | Tokens per run |
+| --- | :---: | :---: | :---: | :---: |
+| **Your choices**: it asks, waits and follows your answer | 10 | – | – | – |
+| **The team**: the agents plan, build and review together | 7 | – | n/a | – |
+| **The memory**: it keeps what lasts, and leaves out the noise | 17 | – | – | – |
+| **Test first**: a check fails, then the work makes it pass | 5 | – | – | – |
+| **All** | **39** | – | – | – |
+
+n/a: these scenarios only make sense with the harness. The
+[test plan](https://github.com/chabrioche/harness-workbench/blob/main/docs/harness/test-plan.md) describes the scenarios.
+
 ## Install
 
 In the `opencode.json` of your project, with OpenCode 2:
