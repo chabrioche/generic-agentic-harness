@@ -75,6 +75,12 @@ A skill is a method that an agent loads when it needs it.
     <td>Keeps the plan, the decisions and what was learned in small Markdown files, so that a new session does not start from nothing.</td>
     <td>Proposes what to keep: you decide. Never keeps a secret.</td>
   </tr>
+  <tr>
+    <td><img alt="" src="docs/images/skill-tdd.svg" width="80"></td>
+    <td><a href="skills/test-driven-development"><b>test-driven-development</b></a></td>
+    <td>Writes a check first, sees it fail, then does the work until it passes. For code, and for anything that can be checked.</td>
+    <td>Never weakens a check to make it pass. Not used when the behavior stays the same.</td>
+  </tr>
 </table>
 
 ## Tested in a workbench

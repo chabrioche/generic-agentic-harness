@@ -12,7 +12,8 @@ The tree shows only the main files and folders.
 ├── LICENSE                        # Apache 2.0 license
 ├── agents/                        # The agents: one file per agent
 ├── skills/                        # The skills: one folder per skill
-│   └── methods-for-memory/        # Keeps knowledge between sessions
+│   ├── methods-for-memory/        # Keeps knowledge between sessions
+│   └── test-driven-development/   # Proves that a change works
 ├── docs/                          # Specifications
 ├── tests/                         # Tests of the plugin
 ├── package.json                   # Plugin: description
@@ -64,6 +65,7 @@ Instructions of the skill.
 - `name` is the folder name. Use only lowercase letters, digits and hyphens.
 - Start the name with `guidelines-for-`, `tools-for-` or `methods-for-`.
   Use `methods-for-` when the skill adds a behaviour to the agent.
+  A method that already has a well-known name keeps it, such as `test-driven-development`.
 - Put all the files that the skill needs in its folder. Use relative paths.
 - A skill must work without network access.
 - A skill must not mention or need another skill.
