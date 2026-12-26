@@ -61,28 +61,15 @@ See [how they work together](docs/development/agents/specs/harness-flow.svg) in 
 
 ## Install
 
-**Claude Code**, in your project folder:
-
-```sh
-claude plugin install agentic-harness --marketplace chabrioche/generic-agentic-harness --scope project
-```
-
-**GitHub Copilot CLI**, for all your projects:
-
-```sh
-copilot plugin marketplace add chabrioche/generic-agentic-harness
-copilot plugin install agentic-harness@chabrioche
-```
-
-**OpenCode**, in the `opencode.json` of your project:
+In the `opencode.json` of your project:
 
 ```json
-{ "plugin": ["agentic-harness@git+https://github.com/chabrioche/generic-agentic-harness.git"] }
+{ "plugin": ["agentic-harness@git+https://github.com/chabrioche/harness-for-mistral-5.git"] }
 ```
 
-**VS Code**: run `Chat: Install Plugin from Source` and enter the address of this repository.
+The plugin works with OpenCode 1. It does not load in OpenCode 2 yet.
 
-Then start a new session. See how to [update, remove and share it](CONTRIBUTING.md#plugin).
+Then start a new session. See how to [update and remove it](CONTRIBUTING.md#plugin).
 
 ## License
 

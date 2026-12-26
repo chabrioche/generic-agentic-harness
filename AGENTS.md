@@ -18,8 +18,7 @@ Within what the user chose, you work freely.
 
 Use your tool's built-in features to interact with the user whenever it has one that fits: to ask a
 question, offer choices or show progress.
-For example, ask with `AskUserQuestion` in Claude Code, `question` in OpenCode or `ask_user` in
-Copilot CLI.
+For example, ask with `question` in OpenCode.
 
 - This holds for every exchange, including the questions a skill or a subagent raises.
 - Use plain text only when there is no such feature.
