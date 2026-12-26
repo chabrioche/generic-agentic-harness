@@ -27,7 +27,17 @@ class Plugin(unittest.TestCase):
         self.assertIn(f'"plugins": ["github:{repository}#main"]', readme)
 
     def test_settings_allow_every_level_of_agents(self):
-        self.assertEqual(load(".opencode/opencode.json")["subagent_depth"], LEVELS)
+        opencode = load(".opencode/opencode.json")
+        # OpenCode v1 reads the first setting, v2 the second.
+        self.assertEqual(opencode["subagent_depth"], LEVELS)
+        self.assertEqual(opencode["experimental"]["subagent_depth"], LEVELS)
+
+    def test_opencode_settings_cover_every_agent(self):
+        agents = load(".opencode/opencode.json")["agents"]
+        self.assertEqual(set(agents), {agent.stem for agent in (ROOT / "agents").glob("*.md")})
+        for agent in agents.values():
+            self.assertEqual(agent["mode"], "subagent")
+            self.assertIn("model", agent)
 
     def run_plugin(self, script):
         script = "const plugin = (await import(process.argv[1])).default\n" + script
