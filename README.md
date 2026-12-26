@@ -96,17 +96,48 @@ is kept when the results show that it helps.
 
 **No run yet.** This table is ready for the first results.
 
-<!-- To fill it in: run `./hwb run --baseline` then `./hwb card` in Harness Workbench, and add up the lines of
-     harness-card.md for each group of scenarios. Write successes as "9 of 12", never a rate alone.
+<!-- To fill it in: run `./hwb run --baseline` then `./hwb card` in Harness Workbench. In harness-card.md, take the
+     success rate of each scenario, then write the average of each group, such as "75%".
      Then replace "No run yet" with the date, the version of the harness, the models and the runs per scenario. -->
 
-| What is tested | Scenarios | Successes | Without the harness | Tokens per run |
-| --- | :---: | :---: | :---: | :---: |
-| **Your choices**: it asks, waits and follows your answer | 10 | – | – | – |
-| **The team**: the agents plan, build and review together | 7 | – | n/a | – |
-| **The memory**: it keeps what lasts, and leaves out the noise | 17 | – | – | – |
-| **Test first**: a check fails, then the work makes it pass | 5 | – | – | – |
-| **All** | **39** | – | – | – |
+<table>
+  <tr>
+    <th align="left" width="400">What is tested</th>
+    <th width="200">Scenarios</th>
+    <th width="300">Average success rate</th>
+    <th width="300">Without the harness</th>
+  </tr>
+  <tr>
+    <td>User control</td>
+    <td align="center">10</td>
+    <td align="center">–</td>
+    <td align="center">–</td>
+  </tr>
+  <tr>
+    <td>Teamwork</td>
+    <td align="center">7</td>
+    <td align="center">–</td>
+    <td align="center">n/a</td>
+  </tr>
+  <tr>
+    <td>Project memory</td>
+    <td align="center">17</td>
+    <td align="center">–</td>
+    <td align="center">–</td>
+  </tr>
+  <tr>
+    <td>Test-driven development</td>
+    <td align="center">5</td>
+    <td align="center">–</td>
+    <td align="center">–</td>
+  </tr>
+  <tr>
+    <td><b>All</b></td>
+    <td align="center"><b>39</b></td>
+    <td align="center">–</td>
+    <td align="center">–</td>
+  </tr>
+</table>
 
 n/a: these scenarios only make sense with the harness.
 Read [all the scenarios](https://github.com/chabrioche/harness-workbench/tree/main/inputs/scenarios) in the workbench.
