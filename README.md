@@ -96,11 +96,11 @@ is kept when the results show that it helps.
 
 **No run yet.** This table is ready for the first results.
 
-<!-- To fill it in: run `./hwb run --baseline` then `./hwb card` in Harness Workbench, and add up the lines of
-     harness-card.md for each group of scenarios. Write successes as "9 of 12", never a rate alone.
+<!-- To fill it in: run `./hwb run --baseline` then `./hwb card` in Harness Workbench. In harness-card.md, take the
+     success rate of each scenario, then write the average of each group, such as "75%".
      Then replace "No run yet" with the date, the version of the harness, the models and the runs per scenario. -->
 
-| What is tested | Scenarios | Successes | Without the harness |
+| What is tested | Scenarios | Average success rate | Without the harness |
 | --- | :---: | :---: | :---: |
 | User control | 10 | – | – |
 | Teamwork | 7 | – | n/a |
