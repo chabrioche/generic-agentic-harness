@@ -100,13 +100,44 @@ is kept when the results show that it helps.
      success rate of each scenario, then write the average of each group, such as "75%".
      Then replace "No run yet" with the date, the version of the harness, the models and the runs per scenario. -->
 
-| What is tested | Scenarios | Average success rate | Without the harness |
-| --- | :---: | :---: | :---: |
-| User control | 10 | – | – |
-| Teamwork | 7 | – | n/a |
-| Project memory | 17 | – | – |
-| Test-driven development | 5 | – | – |
-| **All** | **39** | – | – |
+<table>
+  <tr>
+    <th align="left" width="400">What is tested</th>
+    <th width="200">Scenarios</th>
+    <th width="300">Average success rate</th>
+    <th width="300">Without the harness</th>
+  </tr>
+  <tr>
+    <td>User control</td>
+    <td align="center">10</td>
+    <td align="center">–</td>
+    <td align="center">–</td>
+  </tr>
+  <tr>
+    <td>Teamwork</td>
+    <td align="center">7</td>
+    <td align="center">–</td>
+    <td align="center">n/a</td>
+  </tr>
+  <tr>
+    <td>Project memory</td>
+    <td align="center">17</td>
+    <td align="center">–</td>
+    <td align="center">–</td>
+  </tr>
+  <tr>
+    <td>Test-driven development</td>
+    <td align="center">5</td>
+    <td align="center">–</td>
+    <td align="center">–</td>
+  </tr>
+  <tr>
+    <td><b>All</b></td>
+    <td align="center"><b>39</b></td>
+    <td align="center">–</td>
+    <td align="center">–</td>
+  </tr>
+</table>
 
 n/a: these scenarios only make sense with the harness.
 Read [all the scenarios](https://github.com/chabrioche/harness-workbench/tree/main/inputs/scenarios) in the workbench.
