@@ -19,37 +19,37 @@ This harness is a team of agents for Mistral models. It gives them a method:
 
 <table>
   <tr>
-    <th></th>
+    <th width="80">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
     <th align="left">Agent</th>
     <th align="left">What it does</th>
     <th align="left">Its limits</th>
   </tr>
   <tr>
-    <td><img alt="" src="docs/images/agent-main.svg" width="80"></td>
+    <td width="80"><img alt="" src="docs/images/agent-main.svg" width="80"></td>
     <td><b>Main agent</b></td>
     <td>Talks with you. Asks who writes the plan and who does the work, and can do both itself.</td>
     <td>Changes no file before you answer.</td>
   </tr>
   <tr>
-    <td><img alt="" src="docs/images/agent-analyzer.svg" width="80"></td>
+    <td width="80"><img alt="" src="docs/images/agent-analyzer.svg" width="80"></td>
     <td><b>Analyzer</b></td>
     <td>Explains code, writes the plan of a change, and reviews the work of the others.</td>
     <td>Only reads: it never changes a file.</td>
   </tr>
   <tr>
-    <td><img alt="" src="docs/images/agent-builder.svg" width="80"></td>
+    <td width="80"><img alt="" src="docs/images/agent-builder.svg" width="80"></td>
     <td><b>Builder</b></td>
     <td>Carries out one task of the plan, runs its checks, and fixes what the review found.</td>
     <td>Changes only the files of its task.</td>
   </tr>
   <tr>
-    <td><img alt="" src="docs/images/agent-orchestrator.svg" width="80"></td>
+    <td width="80"><img alt="" src="docs/images/agent-orchestrator.svg" width="80"></td>
     <td><b>Orchestrator</b></td>
     <td>Gives each task to a Builder and has every build and every fix reviewed by an Analyzer.</td>
     <td>Writes no code. Stops a task after two failed fixes.</td>
   </tr>
   <tr>
-    <td><img alt="" src="docs/images/agent-helper.svg" width="80"></td>
+    <td width="80"><img alt="" src="docs/images/agent-helper.svg" width="80"></td>
     <td><b>Helper</b></td>
     <td>Searches the code, runs the tests and reads long logs, then returns the few lines that matter.</td>
     <td>Edits nothing and judges nothing.</td>
@@ -64,19 +64,19 @@ A skill is a method that an agent loads when it needs it.
 
 <table>
   <tr>
-    <th></th>
+    <th width="80">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
     <th align="left">Skill</th>
     <th align="left">What it does</th>
     <th align="left">Its limits</th>
   </tr>
   <tr>
-    <td><img alt="" src="docs/images/skill-memory.svg" width="80"></td>
+    <td width="80"><img alt="" src="docs/images/skill-memory.svg" width="80"></td>
     <td><a href="skills/project-memory"><b>project-memory</b></a></td>
     <td>Keeps the plan, the decisions and what was learned in small Markdown files, so that a new session does not start from nothing.</td>
     <td>Proposes what to keep: you decide. Never keeps a secret.</td>
   </tr>
   <tr>
-    <td><img alt="" src="docs/images/skill-tdd.svg" width="80"></td>
+    <td width="80"><img alt="" src="docs/images/skill-tdd.svg" width="80"></td>
     <td><a href="skills/test-driven-development"><b>test-driven-development</b></a></td>
     <td>Writes a check first, sees it fail, then does the work until it passes. For code, and for anything that can be checked.</td>
     <td>Never weakens a check to make it pass. Not used when the behavior stays the same.</td>
