@@ -71,7 +71,7 @@ A skill is a method that an agent loads when it needs it.
   </tr>
   <tr>
     <td><img alt="" src="docs/images/skill-memory.svg" width="80"></td>
-    <td><a href="skills/methods-for-memory"><b>methods-for-memory</b></a></td>
+    <td><a href="skills/project-memory"><b>project-memory</b></a></td>
     <td>Keeps the plan, the decisions and what was learned in small Markdown files, so that a new session does not start from nothing.</td>
     <td>Proposes what to keep: you decide. Never keeps a secret.</td>
   </tr>

@@ -10,8 +10,8 @@ body:
     id: name
     attributes:
       label: Name of the skill
-      description: Start with `guidelines-for-`, `tools-for-` or `methods-for-`.
-      placeholder: tools-for-something
+      description: Say what the skill is about, in two or three words.
+      placeholder: code-review
     validations:
       required: true
   - type: textarea
