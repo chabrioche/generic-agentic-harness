@@ -111,16 +111,18 @@ They do not block a pull request.
 This repository is also an OpenCode plugin. `package.json` describes it, and `hooks/opencode.mjs` gives
 the agents, the skills and `AGENTS.md` to each session.
 
-- **Update**: delete its folder in `~/.cache/opencode/packages`, then start again.
+- **Update**: OpenCode 2 does it alone. In OpenCode 1, delete its folder in `~/.cache/opencode/packages`,
+  then start again.
 - **Remove**: remove the line from `opencode.json`.
 - Do not use the plugin in a project that already has a copy of the harness, or in this
   repository: the rules would load twice.
-- The plugin does not load in OpenCode 2, which has a new plugin format. It is not tested on Windows.
+- The plugin is not tested on Windows. OpenCode 2 calls its `setup` function, and OpenCode 1 calls `server`.
 
 ## Nested subagents
 
 In a delivery loop, the Orchestrator calls the Builder and the Analyzer, and they can call the Helper.
-OpenCode must allow three levels of agents: `.opencode/opencode.json` and the plugin set this.
+OpenCode must allow three levels of agents. `.opencode/opencode.json` sets this for OpenCode 1, and so does
+the plugin. In OpenCode 2, a plugin cannot: set `experimental.subagent_depth` to 3 in your `opencode.json`.
 
 If it does not allow them, the harness still works: the default agent calls the Builder and the
 Analyzer itself. If they cannot call the Helper, they do its work themselves.

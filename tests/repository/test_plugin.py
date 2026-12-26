@@ -24,23 +24,26 @@ class Plugin(unittest.TestCase):
         repository = package["repository"].removeprefix("github:")
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         self.assertIn(f'"{package["name"]}@git+https://github.com/{repository}.git"', readme)
+        self.assertIn(f'"plugins": ["github:{repository}#main"]', readme)
 
     def test_settings_allow_every_level_of_agents(self):
         self.assertEqual(load(".opencode/opencode.json")["subagent_depth"], LEVELS)
 
-    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
-    def test_opencode_gets_the_agents_the_skills_and_the_rules(self):
-        script = """
-            const plugin = await import(process.argv[1])
-            const config = { instructions: ["mine.md"], agent: { builder: { model: "mine" } } }
-            await (await plugin.AgenticHarness()).config(config)
-            console.log(JSON.stringify(config))
-        """
-        main = (ROOT / load("package.json")["main"]).as_uri()
+    def run_plugin(self, script):
+        script = "const plugin = (await import(process.argv[1])).default\n" + script
+        main = (ROOT / load("package.json")["exports"]["."]).as_uri()
         done = subprocess.run(["node", "--input-type=module", "-e", script, main], capture_output=True, text=True,
                               encoding="utf-8")
         self.assertEqual((done.returncode, done.stderr), (0, ""))
-        config = json.loads(done.stdout)
+        return json.loads(done.stdout)
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_opencode_1_gets_the_agents_the_skills_and_the_rules(self):
+        config = self.run_plugin("""
+            const config = { instructions: ["mine.md"], agent: { builder: { model: "mine" } } }
+            await (await plugin.server()).config(config)
+            console.log(JSON.stringify(config))
+        """)
         self.assertEqual(config["instructions"], ["mine.md", str(ROOT / "AGENTS.md")])
         self.assertEqual(config["skills"], {"paths": [str(ROOT / "skills")]})
         self.assertEqual(config["subagent_depth"], LEVELS)
@@ -51,6 +54,34 @@ class Plugin(unittest.TestCase):
             self.assertIn(f"\ndescription: {agent['description']}\n", text)
             self.assertTrue(text.endswith(agent["prompt"] + "\n"))
             self.assertEqual(agent["mode"], "subagent")
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_opencode_2_gets_the_agents_the_skills_and_the_rules(self):
+        result = self.run_plugin("""
+            const agents = { builder: { mode: "primary", model: "mine", description: "mine" } }
+            const skills = {}
+            const event = { system: [] }
+            await plugin.setup({
+              agent: { transform: async (edit) => edit({ update: (id, change) => change(agents[id] ??= {}) }) },
+              skill: { transform: async (edit) => edit({ get: (id) => skills[id], add: (skill) => skills[skill.id] = skill }) },
+              session: { hook: async (name, add) => name === "context" && add(event) },
+            })
+            console.log(JSON.stringify({ id: plugin.id, agents, skills, system: event.system }))
+        """)
+        self.assertEqual(result["id"], load("package.json")["name"])
+        self.assertEqual(set(result["agents"]), {agent.stem for agent in (ROOT / "agents").glob("*.md")})
+        for name, agent in result["agents"].items():
+            self.assertEqual(agent["mode"], "subagent")
+            self.assertTrue((ROOT / f"agents/{name}.md").read_text(encoding="utf-8").endswith(agent["system"] + "\n"))
+        self.assertEqual(result["agents"]["builder"]["model"], "mine")
+        self.assertEqual(result["agents"]["builder"]["description"], "mine")
+        self.assertNotIn("model", result["agents"]["analyzer"])
+        self.assertEqual(set(result["skills"]), {skill.name for skill in (ROOT / "skills").iterdir()})
+        for name, skill in result["skills"].items():
+            self.assertEqual(skill["path"], str(ROOT / "skills" / name / "SKILL.md"))
+            self.assertNotIn('"', skill["description"][:1])
+        [part] = result["system"]
+        self.assertIn((ROOT / "AGENTS.md").read_text(encoding="utf-8"), part["text"])
 
 
 if __name__ == "__main__":
