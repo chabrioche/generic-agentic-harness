@@ -75,7 +75,17 @@ class Plugin(unittest.TestCase):
 
     def test_settings_allow_every_level_of_agents(self):
         self.assertEqual(load(".claude/settings.json")["env"]["CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH"], str(LEVELS))
-        self.assertEqual(load(".opencode/opencode.json")["subagent_depth"], LEVELS)
+        opencode = load(".opencode/opencode.json")
+        # OpenCode v1 reads the first setting, v2 the second.
+        self.assertEqual(opencode["subagent_depth"], LEVELS)
+        self.assertEqual(opencode["experimental"]["subagent_depth"], LEVELS)
+
+    def test_opencode_settings_cover_every_agent(self):
+        agents = load(".opencode/opencode.json")["agents"]
+        self.assertEqual(set(agents), {agent.stem for agent in (ROOT / "agents").glob("*.md")})
+        for agent in agents.values():
+            self.assertEqual(agent["mode"], "subagent")
+            self.assertIn("model", agent)
 
     @unittest.skipUnless(shutil.which("node"), "needs Node.js")
     def test_opencode_gets_the_agents_the_skills_and_the_rules(self):

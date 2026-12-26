@@ -48,7 +48,7 @@ Instructions of the agent.
 
 - Use only `name` and `description` in the header. Other fields do not work in every tool.
 - `name` is the file name without `.md`.
-- Do not write a model in the file. The user chooses the model.
+- Do not write a model in the file. Set it in `.opencode/opencode.json`.
 
 ## Skill format
 
