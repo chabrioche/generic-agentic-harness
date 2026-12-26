@@ -85,6 +85,8 @@ A skill is a method that an agent loads when it needs it.
 
 ## Tested in a workbench
 
+<p><img alt="Mugs pass one by one under a tester that grades them. A cat with a hard hat pushes the bad one off the bench." src="docs/images/workbench.svg" width="100%"></p>
+
 This harness is developed and tested in [Harness Workbench](https://github.com/chabrioche/harness-workbench).
 An agent can do well once, and get the same request wrong the next day. So the workbench runs each request
 several times on a Mistral model, and another model grades every run. A change to an agent or a skill
