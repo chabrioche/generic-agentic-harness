@@ -1,5 +1,8 @@
 <h1><img alt="Agentic Harness for Mistral 5" src="docs/images/hero.svg" width="100%"></h1>
 
+[![CI](https://img.shields.io/github/actions/workflow/status/chabrioche/harness-for-mistral-5/ci.yml?branch=main&style=flat-square&label=CI&labelColor=18181b)](https://github.com/chabrioche/harness-for-mistral-5/actions/workflows/ci.yml)
+[![Made for OpenCode](https://img.shields.io/badge/made_for-OpenCode-fa500f?style=flat-square&labelColor=18181b&logo=opencode&logoColor=white)](https://opencode.ai/docs)
+
 **Small models need a good method.**
 
 A small model can get lost when one conversation has to understand, plan, code and check.
